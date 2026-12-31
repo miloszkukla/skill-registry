@@ -1,30 +1,31 @@
 {
   "name": "daily-report",
   "version": "1.0.0",
-  "description": "Daily Report",
+  "description": "Summarize today's activities, open tasks, and preparations for tomorrow.",
   "author_github": "Alex8791-cyber",
   "category": "productivity",
   "tools_required": [
     "search_memory",
     "get_recent_episodes",
-    "get_core_memory",
     "calendar_upcoming",
-    "list_directory",
-    "create_chart",
     "write_file"
   ],
   "trigger_keywords": [
-    "End-of-Day Report",
-    "Daily Summary",
+    "end-of-day report",
+    "daily summary",
     "today's summary",
-    "what did I do",
-    "Daily Recap",
-    "Daily Report",
-    "EOD",
-    "End of Day",
-    "Evening Briefing",
-    "what got done"
+    "what did I do today",
+    "summarize my day",
+    "daily recap",
+    "daily report",
+    "EOD report",
+    "end of day",
+    "evening briefing",
+    "what got done",
+    "schedule tomorrow"
   ],
   "priority": 6,
-  "content_hash": "4d7b78d82d9f89f7c3f9e4253ea71c2e9147cdfc599a5f957a136f0a744555d7"
+  "content_hash": "ead1c57578d0d196703f5c472560365cc71c08b6eb8e1ddb6c0fc968e7d9cd0b",
+  "license": "Apache-2.0",
+  "min_jarvis_version": "0.60.0"
 }

@@ -1,7 +1,33 @@
 ---
 name: contract-review
-trigger_keywords: [Contract, review a contract, contract review, terms and conditions, clause, risk, legal, notice period, liability, contract analysis, NDA, SLA, service agreement, rental agreement, employment contract]
-tools_required: [media_extract_text, analyze_document, search_memory, vault_save, web_search]
+description: Review contract terms, deadlines, obligations, and risks with references to the original clauses.
+trigger_keywords:
+- contract
+- terms and conditions
+- notice period
+- liability clause
+- non-disclosure
+- nondisclosure
+- an NDA
+- the NDA
+- NDA review
+- service level agreement
+- SLA review
+- service agreement
+- rental agreement
+- employment agreement
+- my NDA
+- our NDA
+- this NDA
+- an SLA
+- the SLA
+- my SLA
+- this SLA
+tools_required:
+- media_extract_text
+- analyze_document
+- search_memory
+- vault_save
 category: legal
 priority: 6
 success_count: 0
@@ -9,7 +35,8 @@ failure_count: 0
 total_uses: 0
 avg_score: 0.0
 last_used: null
-learned_from: [initial-setup]
+learned_from:
+- initial-setup
 ---
 # Contract Review
 
@@ -30,7 +57,7 @@ Use this skill when the user wants a review of a contract, terms and conditions,
 ## Important disclaimer
 Always display this disclaimer at the beginning of the analysis.
 
-> This review provides initial guidance only. It is no substitute for legal advice. Consult a lawyer for a formal legal opinion.
+> This review is a preliminary assessment only. It is no substitute for legal advice. Consult a lawyer for a formal legal opinion.
 
 ## Workflow
 
@@ -50,6 +77,8 @@ Classify the contract by its content.
 - **Other** — general analysis
 
 ### 3. Review seven aspects of the contract
+Use `analyze_document` with the contract path, `analysis_type="risks"`, and
+`language="en"` to identify potential issues. Check the findings against the actual clauses.
 
 #### A. Parties and term
 - Who are the parties to the contract?
@@ -107,7 +136,7 @@ Assign an overall risk rating.
 ```
 ## Contract Review: {Document name}
 
-> DISCLAIMER: This review provides initial guidance only. It is no substitute for legal advice. Consult a lawyer for a formal legal opinion.
+> DISCLAIMER: This review is a preliminary assessment only. It is no substitute for legal advice. Consult a lawyer for a formal legal opinion.
 
 ### Contract type: {Type}
 Parties: {A} and {B} | Term: {X} | Notice period: {Period}
@@ -129,17 +158,17 @@ Parties: {A} and {B} | Term: {X} | Notice period: {Period}
 {Recommend a specific action — sign, negotiate, or decline}
 ```
 
-### 6. Save to the vault
-Use `vault_save` to archive the review in the `contracts` folder.
+### 6. Save to the vault (optional)
+If the user requests a copy in the vault, use `vault_save` to archive the review in the `contracts` folder.
 Tag it with the contract type, parties, and risk rating.
 
 ### 7. Compare with a previous contract (optional)
-If a similar contract is stored in memory, highlight the differences.
+Use `search_memory` to find any similar contracts and highlight the differences.
 
 ## Common pitfalls
 - Always display the disclaimer and avoid giving legal advice.
 - Identify the clauses without speculating about their legal consequences.
-- For contracts in another language, identify the language, translate if necessary, and flag potential translation errors.
+- For contracts in another language, identify the language, provide an English translation if needed, and flag possible translation errors.
 - Warn the user that OCR on scanned PDFs can produce inaccurate results.
 
 ## Quality criteria

@@ -1,7 +1,33 @@
 ---
 name: meeting-minutes
-trigger_keywords: [Minutes, Take Notes, Meeting Notes, Meeting Minutes, Transcript, Action Items, Decisions, Meeting Recap, Follow-Up, what was discussed]
-tools_required: [media_transcribe_audio, media_extract_text, write_file, search_memory, email_send, vault_save]
+description: Turn recordings or notes into meeting minutes, decisions, action items, and optional follow-up drafts.
+trigger_keywords:
+- meeting minutes
+- the minutes
+- meeting notes
+- meeting recap
+- transcript
+- transcribe
+- action items
+- meeting follow-up
+- what was discussed
+- what did we discuss
+- summarize the meeting
+- summarize my meeting
+- follow up on a meeting
+- draft follow-ups
+- meeting summary
+- draft the follow-up emails
+- take notes
+- transcribe the meeting
+- meeting transcript
+- extract decisions
+tools_required:
+- media_transcribe_audio
+- media_extract_text
+- write_file
+- search_memory
+- vault_save
 category: productivity
 priority: 6
 success_count: 0
@@ -9,7 +35,8 @@ failure_count: 0
 total_uses: 0
 avg_score: 0.0
 last_used: null
-learned_from: [initial-setup]
+learned_from:
+- initial-setup
 ---
 # Meeting Minutes and Follow-Up
 
@@ -18,8 +45,8 @@ Use this skill when the user wants to follow up on a meeting, write minutes,
 extract action items, or transcribe a recording.
 
 Typical requests include "Write up the minutes", "What did we discuss?",
-"Transcribe the meeting", "Summarize the meeting", "What are the action items?",
-and "Send the follow-ups".
+"Transcribe the meeting", "Give me a meeting summary", "What are the action items?",
+and "Draft the follow-up emails".
 
 ## Prerequisites
 - An audio file (MP3, WAV, or M4A), written notes, or a spoken summary
@@ -38,8 +65,8 @@ Use `search_memory` to look up past meetings, projects, or people mentioned in
 the transcript. Include relevant context in the summary.
 
 ### 3. Write the minutes
-Use `write_file` to create `~/.jarvis/workspace/minutes-{title}-{date}.md`
-with the following structure.
+Present the minutes in chat using the format below. If the user asks for a
+local copy, use `write_file` to create `~/.cognithor/workspace/minutes-{title}-{date}.md`.
 
 ```
 # Meeting Minutes — {Title}
@@ -64,14 +91,14 @@ Date: {Date} | Attendees: {List}
 Proposed timing: {Date or time frame} | Topics: {List}
 ```
 
-### 4. Save the minutes in the vault
-Archive the minutes with `vault_save` in the `meetings` folder.
+### 4. Save the minutes in the vault (optional)
+Only if the user requests archiving, use `vault_save` in the `meetings` folder.
 Tag them with the attendees' names, project name, and date.
 
 ### 5. Draft follow-up emails (optional)
-If requested, use `email_send` to draft a short follow-up email for each
-action item owner. Use "Action item from the {Title} meeting" as the subject
-and include the specific task, deadline, and context.
+If requested, draft a short follow-up email in chat for each action item owner.
+Use "Action item from the {Title} meeting" as the subject and include the task,
+deadline, and context. Leave the drafts for the user to review. Never send them.
 
 ## Common pitfalls
 - Poor audio can lead to transcription errors. Always give the user a chance

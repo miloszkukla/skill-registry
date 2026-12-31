@@ -1,22 +1,27 @@
 {
   "name": "todo-management",
   "version": "1.0.0",
-  "description": "Todo Management",
+  "description": "Read and update a task list, organize priorities, and track deadlines.",
   "author_github": "Alex8791-cyber",
   "category": "productivity",
   "tools_required": [
     "search_memory",
+    "read_file",
     "write_file"
   ],
   "trigger_keywords": [
-    "To-Do",
-    "Tasks",
-    "ToDo",
-    "List",
-    "Task List",
-    "organize",
-    "Planning"
+    "to-do",
+    "todo list",
+    "to do list",
+    "tasks",
+    "task list",
+    "new task",
+    "organize my tasks",
+    "what's left to do",
+    "prioritize my tasks"
   ],
   "priority": 5,
-  "content_hash": "d8b20e25c1df0c66022f9580b96782063ab713d8c80c6eecad6de357ef412cf4"
+  "content_hash": "99f38c209c94c87731be9dcbc5f04eff31eb28de8baa077472c88e3a7f32926b",
+  "license": "Apache-2.0",
+  "min_jarvis_version": "0.60.0"
 }

@@ -1,7 +1,24 @@
 ---
 name: meeting-preparation
-trigger_keywords: [Meeting, Discussion, Appointment, prepare, Agenda, Attendees, Meeting Preparation]
-tools_required: [search_memory, web_search, write_file]
+description: Prepare an agenda, research the participants, and suggest questions for an upcoming meeting.
+trigger_keywords:
+- prepare for my meeting
+- prepare for a meeting
+- prepare for the meeting
+- meeting preparation
+- prepare the meeting
+- prepare a meeting
+- meeting brief
+- meeting prep
+- agenda
+- prepare for my conversation
+- before my appointment
+- upcoming meeting
+- help me prepare for a meeting
+tools_required:
+- search_memory
+- web_search
+- write_file
 category: productivity
 priority: 5
 success_count: 0
@@ -9,7 +26,8 @@ failure_count: 0
 total_uses: 0
 avg_score: 0.0
 last_used: null
-learned_from: [initial-setup]
+learned_from:
+- initial-setup
 ---
 # Meeting Preparation
 
@@ -39,7 +57,7 @@ need to know before my appointment?"
    - Next steps
 
 4. **Write a meeting brief** — Use `write_file` to save a concise document
-   at `~/.jarvis/workspace/meeting-{name}-{date}.md`.
+   at `~/.cognithor/workspace/meeting-{name}-{date}.md`.
    - Research summary
    - Agenda with time allocations
    - Three key questions for the discussion

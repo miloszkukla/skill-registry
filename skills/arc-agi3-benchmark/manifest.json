@@ -1,12 +1,25 @@
 {
   "name": "arc-agi3-benchmark",
   "version": "1.0.0",
-  "description": "ARC-AGI-3 Interactive Reasoning Benchmark Agent",
+  "description": "Play ARC-AGI-3 games, check session status, and replay benchmark runs.",
   "author_github": "Alex8791-cyber",
   "license": "Apache-2.0",
   "category": "research",
-  "trigger_keywords": ["arc", "arc-agi", "benchmark", "puzzle", "game", "reasoning", "competition"],
-  "tools_required": ["arc_play", "arc_status", "arc_replay"],
+  "trigger_keywords": [
+    "ARC-AGI-3",
+    "ARC AGI",
+    "ARC benchmark",
+    "ARC puzzle",
+    "reasoning benchmark",
+    "benchmark games"
+  ],
+  "tools_required": [
+    "arc_play",
+    "arc_status",
+    "arc_replay"
+  ],
   "max_tool_calls": 10,
-  "min_jarvis_version": "0.67.0"
+  "min_jarvis_version": "0.67.0",
+  "priority": 5,
+  "content_hash": "03a59c6cc55a77ed8d114bd705084e351924b1676b862fd7d45ac10e0d886fd8"
 }

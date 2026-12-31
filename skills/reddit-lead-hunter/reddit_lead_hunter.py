@@ -2,7 +2,7 @@
 Cognithor Skill: Reddit Lead Hunter
 ====================================
 Scans Reddit around the clock for posts that show interest in a product or service.
-Scores buying intent from 0 to 100, filters out duplicates using KnowledgeVault,
+Scores buying intent from 0 to 100, filters out duplicates using SeenPostStore,
 drafts replies with an LLM, and sends leads to any Cognithor channel.
 
 Dependencies:
@@ -52,7 +52,7 @@ class LeadHunterConfig(BaseModel):
     # Reddit targeting
     subreddits: list[str] = Field(
         default_factory=lambda: ["LocalLLaMA", "SaaS", "MachineLearning"],
-        description="List of subreddits without the 'r/' prefix",
+        description="List of subreddits, with or without the 'r/' prefix",
     )
     posts_per_subreddit: int = Field(default=100, ge=10, le=500)
     min_intent_score: int = Field(
@@ -82,7 +82,7 @@ class LeadHunterConfig(BaseModel):
     @field_validator("subreddits")
     @classmethod
     def strip_r_prefix(cls, v: list[str]) -> list[str]:
-        return [s.lstrip("r/").strip() for s in v]
+        return [s.strip().removeprefix("r/").strip() for s in v]
 
     @classmethod
     def from_env(cls, **overrides: Any) -> "LeadHunterConfig":
@@ -155,6 +155,7 @@ class ScanResult:
     posts_skipped_duplicate: int
     posts_skipped_low_score: int
     leads_found: list[RedditLead]
+    posts_deferred: int = 0
 
     @property
     def lead_count(self) -> int:
@@ -165,6 +166,7 @@ class ScanResult:
             f"Scan complete: {self.posts_checked} posts checked, "
             f"{self.posts_skipped_duplicate} duplicates, "
             f"{self.posts_skipped_low_score} below the score threshold, "
+            f"{self.posts_deferred} deferred, "
             f"{self.lead_count} leads found."
         )
 
@@ -289,9 +291,8 @@ class LLMClient:
             else:
                 # OpenAI, Groq, Together, LM Studio, etc.
                 return self._call_openai_compat(prompt)
-        except httpx.HTTPError as e:
-            logger.error("LLM request failed: %s", e)
-            raise
+        except (ValueError, KeyError, IndexError, TypeError, AttributeError) as e:
+            raise ValueError(f"Invalid response from {provider}") from e
 
     def close(self) -> None:
         self._client.close()
@@ -333,6 +334,7 @@ REPLY_PROMPT_TEMPLATE = """
 You are a helpful expert replying to a post on Reddit.
 
 PRODUCT: {product_name}
+DESCRIPTION: {product_description}
 YOUR TONE: {reply_tone}
 
 REDDIT POST:
@@ -345,7 +347,7 @@ Write a short, helpful Reddit reply of up to 150 words:
 - Briefly explain how {product_name} can help.
 - Avoid a hard sell.
 - Match the subreddit's informal, direct tone.
-- End with this GitHub link: github.com/Alex8791-cyber/cognithor
+- Base product claims on the description and do not invent links.
 
 Return ONLY the reply, with no commentary.
 """.strip()
@@ -353,6 +355,8 @@ Return ONLY the reply, with no commentary.
 
 class IntentScorer:
     """Use an LLM to score buying intent in a Reddit post."""
+
+    FAILED = (0, "Scoring failed")
 
     def __init__(self, llm: LLMClient, config: LeadHunterConfig) -> None:
         self.llm = llm
@@ -377,18 +381,22 @@ class IntentScorer:
             start = raw.find("{")
             end = raw.rfind("}") + 1
             if start == -1 or end == 0:
-                raise ValueError(f"No JSON in LLM response: {raw[:100]}")
+                raise ValueError("No JSON in LLM response")
             data = json.loads(raw[start:end])
-            score = max(0, min(100, int(data.get("score", 0))))
+            if isinstance(data["score"], bool):
+                raise ValueError("Expected a numeric score")
+            score = max(0, min(100, int(data["score"])))
             reasoning = str(data.get("reasoning", ""))
             return score, reasoning
-        except (json.JSONDecodeError, ValueError, KeyError) as e:
+        except (httpx.HTTPError, ValueError, TypeError, KeyError, OverflowError) as e:
             logger.warning("Error scoring post %s: %s", post.get("id", "?"), e)
-            return 0, "Scoring failed"
+            return self.FAILED
 
 
 class ReplyDrafter:
     """Use an LLM to draft a reply tailored to a Reddit post."""
+
+    FAILED = "[Could not generate a draft reply]"
 
     def __init__(self, llm: LLMClient, config: LeadHunterConfig) -> None:
         self.llm = llm
@@ -398,16 +406,20 @@ class ReplyDrafter:
         body = (post.get("selftext") or "")[:1000]
         prompt = REPLY_PROMPT_TEMPLATE.format(
             product_name=self.config.product_name,
+            product_description=self.config.product_description,
             reply_tone=self.config.reply_tone,
             subreddit=post.get("subreddit", ""),
             title=post.get("title", ""),
             body=body,
         )
         try:
-            return self.llm.complete(prompt)
-        except httpx.HTTPError as e:
+            reply = self.llm.complete(prompt)
+            if not reply:
+                raise ValueError("Empty draft")
+            return reply
+        except (httpx.HTTPError, ValueError) as e:
             logger.warning("Failed to draft reply: %s", e)
-            return "[Could not generate a draft reply]"
+            return self.FAILED
 
 
 # ---------------------------------------------------------------------------
@@ -453,32 +465,55 @@ class RedditLeadHunterSkill:
         )
 
     def _fetch_subreddit_posts(self, subreddit: str, limit: int = 100) -> list[dict[str, Any]]:
-        """Fetch posts from Reddit's public JSON feed (no API key needed)."""
+        """Page through Reddit's public feed and keep completed pages on error."""
         url = f"https://www.reddit.com/r/{subreddit}/new.json"
-        params = {"limit": min(limit, 100), "raw_json": 1}
-        try:
-            resp = self._http.get(url, params=params)
-            resp.raise_for_status()
-            data = resp.json()
-            children = data.get("data", {}).get("children", [])
-            posts = []
-            for child in children:
-                p = child.get("data", {})
+        posts: list[dict[str, Any]] = []
+        cursors: set[str] = set()
+        after = None
+        while len(posts) < limit:
+            page_size = min(limit - len(posts), 100)
+            params: dict[str, int | str] = {"limit": page_size, "raw_json": 1}
+            if after:
+                params["after"] = after
+                time.sleep(1.0)
+            try:
+                resp = self._http.get(url, params=params)
+                resp.raise_for_status()
+                data = resp.json()["data"]
+                children = data["children"]
+                if not isinstance(children, list):
+                    raise ValueError("Invalid Reddit listing")
+            except (httpx.HTTPError, ValueError, KeyError, TypeError) as e:
+                logger.error("Error fetching posts from r/%s: %s", subreddit, e)
+                break
+
+            previous_count = len(posts)
+            for child in children[:page_size]:
+                post = child.get("data") if isinstance(child, dict) else None
+                if not isinstance(post, dict):
+                    continue
+                if not isinstance(post.get("id"), str) or not post["id"]:
+                    continue
+                if not isinstance(post.get("title"), str):
+                    continue
                 posts.append({
-                    "id": p.get("id", ""),
-                    "title": p.get("title", ""),
-                    "selftext": p.get("selftext", ""),
-                    "subreddit": p.get("subreddit", subreddit),
-                    "permalink": p.get("permalink", ""),
-                    "author": p.get("author", "[deleted]"),
-                    "created_utc": p.get("created_utc", 0),
-                    "score": p.get("score", 0),
-                    "num_comments": p.get("num_comments", 0),
+                    "id": post["id"],
+                    "title": post["title"],
+                    "selftext": post["selftext"] if isinstance(post.get("selftext"), str) else "",
+                    "subreddit": post.get("subreddit", subreddit),
+                    "permalink": post.get("permalink", ""),
+                    "author": post.get("author") or "[deleted]",
+                    "created_utc": post.get("created_utc", 0),
+                    "score": post.get("score", 0),
+                    "num_comments": post.get("num_comments", 0),
                 })
-            return posts
-        except httpx.HTTPError as e:
-            logger.error("Error fetching posts from r/%s: %s", subreddit, e)
-            return []
+            if len(posts) == previous_count:
+                break
+            after = data.get("after")
+            if not isinstance(after, str) or not after or after in cursors:
+                break
+            cursors.add(after)
+        return posts
 
     def scan_once(self) -> ScanResult:
         """Run a single scan and return the results."""
@@ -487,6 +522,7 @@ class RedditLeadHunterSkill:
         posts_checked = 0
         skipped_duplicate = 0
         skipped_low_score = 0
+        deferred = 0
 
         logger.info(
             "Starting scan: %d subreddits, min_score=%d",
@@ -494,12 +530,10 @@ class RedditLeadHunterSkill:
             self.config.min_intent_score,
         )
 
-        for sub_name in self.config.subreddits:
-            posts = self._fetch_subreddit_posts(sub_name, self.config.posts_per_subreddit)
-
-            # Rate-limit: 1s pause between subreddits (Reddit public API limit)
-            if posts:
+        for index, sub_name in enumerate(self.config.subreddits):
+            if index:
                 time.sleep(1.0)
+            posts = self._fetch_subreddit_posts(sub_name, self.config.posts_per_subreddit)
 
             for post in posts:
                 posts_checked += 1
@@ -516,17 +550,24 @@ class RedditLeadHunterSkill:
                     skipped_low_score += 1
                     continue
 
-                # 3. Score buying intent.
-                score, reasoning = self._scorer.score(post)
-                self.seen_store.mark_seen(post_id)
+                # 3. Leave unsuccessful LLM requests eligible for the next scan.
+                assessment = self._scorer.score(post)
+                if assessment == IntentScorer.FAILED:
+                    deferred += 1
+                    continue
+                score, reasoning = assessment
 
                 if score < self.config.min_intent_score:
+                    self.seen_store.mark_seen(post_id)
                     skipped_low_score += 1
                     logger.debug("Skipping post %s: score %d is below the threshold", post_id, score)
                     continue
 
                 # 4. Draft a reply.
                 reply_draft = self._drafter.draft(post)
+                if reply_draft == ReplyDrafter.FAILED:
+                    deferred += 1
+                    continue
 
                 # 5. Create the lead.
                 lead = RedditLead(
@@ -535,7 +576,7 @@ class RedditLeadHunterSkill:
                     title=post.get("title", ""),
                     body=(post.get("selftext") or "")[:500],
                     url=f"https://reddit.com{post.get('permalink', '')}",
-                    author=post.get("author", "[deleted]"),
+                    author=post.get("author") or "[deleted]",
                     created_utc=post.get("created_utc", 0),
                     upvotes=post.get("score", 0),
                     num_comments=post.get("num_comments", 0),
@@ -544,6 +585,7 @@ class RedditLeadHunterSkill:
                     reply_draft=reply_draft,
                 )
                 leads.append(lead)
+                self.seen_store.mark_seen(post_id)
 
                 logger.info(
                     "Lead found: r/%s | Score=%d | %s",
@@ -566,6 +608,7 @@ class RedditLeadHunterSkill:
             posts_skipped_duplicate=skipped_duplicate,
             posts_skipped_low_score=skipped_low_score,
             leads_found=leads,
+            posts_deferred=deferred,
         )
         logger.info(result.summary())
         return result

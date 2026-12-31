@@ -18,11 +18,13 @@ import os
 import tempfile
 import unittest
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock, patch
 
 import httpx
 
+import reddit_lead_hunter_runner as runner
 from reddit_lead_hunter import (
     IntentScorer,
     LeadHunterConfig,
@@ -81,11 +83,14 @@ def make_mock_post(
     }
 
 
-def feed_response(posts: list[dict[str, Any]]) -> httpx.Response:
+def feed_response(posts: list[dict[str, Any]], after: str | None = None) -> httpx.Response:
+    data: dict[str, Any] = {"children": [{"data": post} for post in posts]}
+    if after is not None:
+        data["after"] = after
     return httpx.Response(
         200,
         request=httpx.Request("GET", "https://www.reddit.com/r/test/new.json"),
-        json={"data": {"children": [{"data": post} for post in posts]}},
+        json={"data": data},
     )
 
 
@@ -101,8 +106,8 @@ class TestLeadHunterConfig(unittest.TestCase):
         self.assertEqual(config.subreddits, ["LocalLLaMA", "SaaS"])
 
     def test_subreddit_r_prefix_stripped(self) -> None:
-        config = make_config(subreddits=["r/LocalLLaMA", "r/SaaS", "MachineLearning"])
-        self.assertEqual(config.subreddits, ["LocalLLaMA", "SaaS", "MachineLearning"])
+        config = make_config(subreddits=["r/LocalLLaMA", "  r/rust  ", "redditdev", "r/ SaaS "])
+        self.assertEqual(config.subreddits, ["LocalLLaMA", "rust", "redditdev", "SaaS"])
 
     def test_min_intent_score_validation(self) -> None:
         with self.assertRaises(Exception):
@@ -432,13 +437,15 @@ class TestReplyDrafter(unittest.TestCase):
         self.assertIn("Could not generate a draft reply", result)
 
     def test_product_name_in_prompt(self) -> None:
-        config = make_config(product_name="SuperAgent")
+        config = make_config(product_name="SuperAgent", product_description="A test assistant")
         mock_llm = MagicMock(spec=LLMClient)
         mock_llm.complete.return_value = "Reply text"
         drafter = ReplyDrafter(mock_llm, config)
         drafter.draft(make_mock_post())
         prompt = mock_llm.complete.call_args[0][0]
         self.assertIn("SuperAgent", prompt)
+        self.assertIn(config.product_description, prompt)
+        self.assertNotIn("cognithor", prompt.lower())
 
 
 # ---------------------------------------------------------------------------
@@ -527,6 +534,43 @@ class TestRedditLeadHunterSkill(unittest.TestCase):
         result = skill.scan_once()
         self.assertEqual(result.lead_count, 0)
 
+    def test_scoring_failures_are_retryable_even_with_zero_threshold(self) -> None:
+        config = make_config(subreddits=["rust"], min_intent_score=0)
+        skill, seen = self._make_skill(config)
+        skill._scorer = IntentScorer(skill._llm, config)
+        skill._llm.complete = MagicMock(side_effect=[
+            httpx.ReadTimeout("LLM timed out"), '{"score": null}', '{}',
+            '{"score": 0, "reasoning": "No match"}',
+            '{"score": 85}', '{"score": 75}', '{"score": 95}',
+        ])
+        posts = [make_mock_post(str(i)) for i in range(4)]
+        self._inject_reddit_posts(skill, [posts, posts])
+        first = skill.scan_once()
+        self.assertEqual(first.posts_deferred, 3)
+        self.assertEqual(first.lead_count, 1)
+        self.assertEqual(seen.count(), 1)
+        second = skill.scan_once()
+        self.assertEqual(second.lead_count, 3)
+        self.assertEqual(second.posts_skipped_duplicate, 1)
+        self.assertEqual(seen.count(), 4)
+
+    def test_drafting_errors_do_not_mark_post_seen_or_send_placeholder(self) -> None:
+        callback = MagicMock()
+        skill, seen = self._make_skill(make_config(subreddits=["rust"]), notification_callback=callback)
+        skill._drafter = ReplyDrafter(skill._llm, skill.config)
+        skill._llm._client.post.side_effect = [
+            httpx.ReadTimeout("LLM timed out"),
+            MagicMock(**{"json.return_value": {"response": None}}),
+            MagicMock(**{"json.return_value": {"response": "Draft reply"}}),
+        ]
+        self._inject_reddit_posts(skill, [[make_mock_post()]] * 3)
+        for _ in range(2):
+            self.assertEqual(skill.scan_once().posts_deferred, 1)
+            self.assertEqual(seen.count(), 0)
+            callback.assert_not_called()
+        self.assertEqual(skill.scan_once().lead_count, 1)
+        callback.assert_called_once()
+
     # --- Notification callback ---
 
     def test_notification_callback_called_for_lead(self) -> None:
@@ -582,6 +626,39 @@ class TestRedditLeadHunterSkill(unittest.TestCase):
         self.assertEqual(result.posts_checked, 1)
         self.assertEqual(result.leads_found[0].post_id, "good_post")
 
+    def test_pagination_requests_only_remaining_posts_and_pauses(self) -> None:
+        skill, _ = self._make_skill()
+        skill._http.get.side_effect = [
+            feed_response([make_mock_post(str(i)) for i in range(100)], "next"),
+            feed_response([make_mock_post("last")], "more"),
+        ]
+        with patch("reddit_lead_hunter.time.sleep") as sleep:
+            posts = skill._fetch_subreddit_posts("rust", 101)
+        sleep.assert_called_once_with(1.0)
+        self.assertEqual(len(posts), 101)
+        first, second = skill._http.get.call_args_list
+        self.assertEqual(first.kwargs["params"], {"limit": 100, "raw_json": 1})
+        self.assertEqual(second.kwargs["params"], {"limit": 1, "raw_json": 1, "after": "next"})
+
+    def test_pagination_stops_on_repeated_cursor_or_empty_page(self) -> None:
+        skill, _ = self._make_skill()
+        skill._http.get.side_effect = [
+            feed_response([make_mock_post("1")], "repeat"),
+            feed_response([make_mock_post("2")], "repeat"),
+            feed_response([], "other"),
+        ]
+        self.assertEqual(len(skill._fetch_subreddit_posts("rust", 500)), 2)
+        self.assertEqual(skill._fetch_subreddit_posts("rust", 500), [])
+
+    def test_bad_page_keeps_previous_results_and_continues_to_next_subreddit(self) -> None:
+        skill, _ = self._make_skill()
+        skill._http.get.side_effect = [
+            feed_response([make_mock_post("first")], "more"),
+            httpx.Response(200, request=httpx.Request("GET", "https://example.com"), text="<html>"),
+            feed_response([{}, make_mock_post("second")]),
+        ]
+        self.assertEqual([lead.post_id for lead in skill.scan_once().leads_found], ["first", "second"])
+
     # --- Lead fields ---
 
     def test_lead_has_correct_url_format(self) -> None:
@@ -600,11 +677,13 @@ class TestRedditLeadHunterSkill(unittest.TestCase):
 
     def test_deleted_author_handled(self) -> None:
         skill, _ = self._make_skill(score=75)
-        post = make_mock_post()
-        del post["author"]
-        self._inject_reddit_posts(skill, [[post], []])
+        missing = make_mock_post("missing")
+        del missing["author"]
+        deleted = make_mock_post("deleted")
+        deleted["author"] = None
+        self._inject_reddit_posts(skill, [[missing, deleted], []])
         result = skill.scan_once()
-        self.assertEqual(result.leads_found[0].author, "[deleted]")
+        self.assertEqual([lead.author for lead in result.leads_found], ["[deleted]", "[deleted]"])
 
     # --- Export ---
 
@@ -657,6 +736,56 @@ class TestRedditLeadHunterSkill(unittest.TestCase):
         self.assertEqual(result.posts_skipped_duplicate, 1)
         self.assertEqual(result.posts_skipped_low_score, 1)
         self.assertEqual(result.lead_count, 2)
+
+
+# ---------------------------------------------------------------------------
+# Tests: Command-line runner
+# ---------------------------------------------------------------------------
+
+class TestRunner(unittest.TestCase):
+    def setUp(self) -> None:
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.output = Path(directory.name) / "leads.json"
+        self.args = [
+            "runner", "--subreddits", "rust", "--export", str(self.output),
+            "--seen-db", str(Path(directory.name) / "seen.json"),
+        ]
+
+    def _run(self, *args: str) -> None:
+        with (
+            patch("sys.argv", self.args + list(args)),
+            patch.object(runner, "configure_logging"),
+            patch("builtins.print"),
+            patch("httpx.Client") as client,
+            patch("reddit_lead_hunter.time.sleep", side_effect=KeyboardInterrupt),
+        ):
+            # Stop the daemon after one cycle. Both Reddit and the LLM run offline.
+            client.return_value.get.return_value = feed_response([make_mock_post("new")])
+            client.return_value.post.side_effect = [
+                MagicMock(**{"json.return_value": {"response": '{"score": 85}'}}),
+                MagicMock(**{"json.return_value": {"response": "A reply"}}),
+            ]
+            runner.main()
+
+    def test_once_writes_only_json_and_replaces_stale_results(self) -> None:
+        with patch.object(runner, "file_notification") as append:
+            self._run("--once")
+            self.assertEqual(json.loads(self.output.read_text())[0]["post_id"], "new")
+            self._run("--once")
+            self.assertEqual(json.loads(self.output.read_text()), [])
+            append.assert_not_called()
+
+    def test_daemon_appends_json_lines_despite_slack_error(self) -> None:
+        self.output.write_text('{"post_id":"old"}\n')
+        url = "https://example.com/webhook/secret"
+        response = httpx.Response(403, request=httpx.Request("POST", url))
+        with patch("httpx.post", return_value=response), self.assertLogs(runner.logger, "WARNING") as logs:
+            self._run("--slack-webhook", url)
+        self.assertIn("HTTP 403", logs.output[0])
+        self.assertNotIn(url, logs.output[0])
+        records = [json.loads(line) for line in self.output.read_text().splitlines()]
+        self.assertEqual([record["post_id"] for record in records], ["old", "new"])
 
 
 # ---------------------------------------------------------------------------

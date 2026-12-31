@@ -1,7 +1,7 @@
 {
   "name": "project-setup",
   "version": "1.0.0",
-  "description": "Project Setup",
+  "description": "Set up a project workspace with a README, folders, and a prioritized task list.",
   "author_github": "Alex8791-cyber",
   "category": "development",
   "tools_required": [
@@ -10,14 +10,22 @@
     "save_to_memory"
   ],
   "trigger_keywords": [
-    "Project",
-    "Setup",
-    "New project",
-    "Create",
-    "Project structure",
-    "Folder",
-    "Initialize"
+    "new project",
+    "project setup",
+    "project structure",
+    "project folder",
+    "set up a project",
+    "set up my project",
+    "create a project",
+    "initialize project",
+    "initialize a project",
+    "folder structure",
+    "start a project",
+    "set up project",
+    "project workspace"
   ],
   "priority": 5,
-  "content_hash": "cf9b352c9aa1b57dbd00a3e2a4a4a4dd7eb3f34a92f9b73195ddabc0c22b54cc"
+  "content_hash": "9a2764c4aa5fddbb01c99819d5567464f23e44240ce03fcd4ecc286d77465b7e",
+  "license": "Apache-2.0",
+  "min_jarvis_version": "0.60.0"
 }

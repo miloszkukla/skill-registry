@@ -1,7 +1,34 @@
 ---
 name: document-analysis
-trigger_keywords: [Document, analyze, PDF, contract, quote, summarize, DOCX, analysis, evaluate, report, minutes]
-tools_required: [media_extract_text, analyze_document, vault_save]
+description: Extract text and summarize key findings, risks, and action items from an existing document.
+trigger_keywords:
+- document analysis
+- analyze this document
+- analyze a document
+- review this document
+- summarize this document
+- summarize the document
+- summarize a PDF
+- summarize this PDF
+- summarize the PDF
+- what's in the PDF
+- analyze this PDF
+- analyze a PDF
+- evaluate the quote
+- review the report
+- DOCX
+- summary of the report
+- summary of this document
+- summary of the PDF
+- summary of this PDF
+- summarize the report
+- analyze the document
+- analyze the PDF
+- analysis of a document
+tools_required:
+- media_extract_text
+- analyze_document
+- vault_save
 category: analysis
 priority: 5
 success_count: 0
@@ -9,16 +36,17 @@ failure_count: 0
 total_uses: 0
 avg_score: 0.0
 last_used: null
-learned_from: [initial-setup]
+learned_from:
+- initial-setup
 ---
 # Document Analysis and Summary
 
 ## When to use
-Use this skill when the user wants to analyze, summarize, or evaluate a PDF, DOCX, HTML, or TXT document.
+Use this skill when the user wants an analysis, summary, or evaluation of a PDF, DOCX, HTML, or TXT document.
 
 **Typical requests**
 - "Analyze this document."
-- "Summarize the contract."
+- "Give me a summary of this document."
 - "What's in the PDF?"
 - "Evaluate the quote."
 - "Review the report."
@@ -44,7 +72,9 @@ Use the content to determine the document type.
 - **Other** — general summary
 
 ### 3. Prepare a structured analysis
-Use `analyze_document` for a full analysis or write one manually using the six sections below.
+Use `analyze_document` with the document path and `language="en"` only when
+the configured model runs locally. Otherwise, prepare the analysis manually
+from the extracted text. Organize it into the six sections below.
 
 #### Summary
 Capture the main point of the document in two or three sentences.
@@ -72,13 +102,13 @@ List specific actions and assign each a high, medium, or low priority.
 - Page count or length
 
 ### 4. Save to the vault (optional)
-If the user requests it or `save_to_vault=True`, use `vault_save` to save the analysis.
+Only if the user requests archiving, use `vault_save` to save the analysis.
 - Save it in the `research` folder.
 - Tag it with the document type and relevant keywords.
 - Record the original file path as the source.
 
-### 5. Remember key entities
-Save important people, companies, amounts, and dates in semantic memory if available.
+### 5. Identify key entities
+Include important people, companies, amounts, and dates in the analysis so they are easy to retrieve.
 
 ## Common pitfalls
 - **Scanned PDFs** — If `media_extract_text` returns little or no text, tell the user that OCR is required.

@@ -1,7 +1,23 @@
 ---
 name: email-triage
-trigger_keywords: [Email, E-Mail, Mailbox, sort, triage, Incoming Mail, Inbox]
-tools_required: [read_file, write_file]
+description: Sort a local mailbox by priority and produce a report of important messages and next steps.
+trigger_keywords:
+- email triage
+- e-mail triage
+- sort my email
+- sort emails
+- triage my email
+- mailbox
+- inbox
+- incoming mail
+- prioritize email
+- prioritize my email
+- summarize my email
+- categorize email
+tools_required:
+- read_file
+- list_directory
+- write_file
 category: productivity
 priority: 5
 success_count: 0
@@ -9,7 +25,8 @@ failure_count: 0
 total_uses: 0
 avg_score: 0.0
 last_used: null
-learned_from: [initial-setup]
+learned_from:
+- initial-setup
 ---
 # Email Triage
 
@@ -29,14 +46,14 @@ Typical requests include "Sort my emails", "Triage my email", and
 1. **Get the path** — If the location is unknown, ask the user where their
    email is stored.
 2. **Read the messages** — Use `read_file` to read the email. For directories,
-   read all files recursively.
+   use `list_directory` to find message files, including those in subdirectories.
 3. **Categorize each message** — Check the sender, subject, and keywords.
    For example, mark messages from known senders or those with urgent
    wording as "Important" and messages from unwanted senders as "Spam".
 4. **Summarize the results** — Count the messages in each category and list
    the most important subject lines.
 5. **Save the report** — Use `write_file` to save the report at
-   `~/.jarvis/workspace/email-triage-{date}.md`.
+   `~/.cognithor/workspace/email-triage-{date}.md`.
 
 ## Common pitfalls
 - Keep confidential content out of logs.

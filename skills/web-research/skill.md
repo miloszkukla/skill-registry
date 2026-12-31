@@ -1,7 +1,25 @@
 ---
 name: web-research
-trigger_keywords: [Research, look up, summary, Internet, web search, search]
-tools_required: [web_search, write_file]
+description: Research a topic on the web and save a concise summary with sources and links.
+trigger_keywords:
+- research a topic
+- research topic
+- web research
+- find information about
+- look up information
+- search the web
+- web search
+- internet research
+- research online
+- write a summary of
+- online sources
+- research on
+- find sources
+- research about
+- information online
+tools_required:
+- web_search
+- write_file
 category: research
 priority: 5
 success_count: 0
@@ -9,7 +27,8 @@ failure_count: 0
 total_uses: 0
 avg_score: 0.0
 last_used: null
-learned_from: [initial-setup]
+learned_from:
+- initial-setup
 ---
 # Web Research and Summary
 

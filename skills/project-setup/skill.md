@@ -1,7 +1,24 @@
 ---
 name: project-setup
-trigger_keywords: [Project, Setup, New project, Create, Project structure, Folder, Initialize]
-tools_required: [write_file, list_directory, save_to_memory]
+description: Set up a project workspace with a README, folders, and a prioritized task list.
+trigger_keywords:
+- new project
+- project setup
+- project structure
+- project folder
+- set up a project
+- set up my project
+- create a project
+- initialize project
+- initialize a project
+- folder structure
+- start a project
+- set up project
+- project workspace
+tools_required:
+- write_file
+- list_directory
+- save_to_memory
 category: development
 priority: 5
 success_count: 0
@@ -9,7 +26,8 @@ failure_count: 0
 total_uses: 0
 avg_score: 0.0
 last_used: null
-learned_from: [initial-setup]
+learned_from:
+- initial-setup
 ---
 # Set Up a New Project
 
@@ -26,12 +44,14 @@ and “Initialize project X.”
 
 1. **Confirm the project name and goal.** Ask the user for any missing details.
 
-2. **Create the project structure** in the workspace. Use `write_file` for each file.
+2. **Create the project structure** in the workspace. Check for an existing project with
+   `list_directory` before using `write_file` for each file. If the project already exists,
+   ask how to proceed before changing any files.
    ```
-   ~/.jarvis/workspace/projects/{project-name}/
+   ~/.cognithor/workspace/projects/{project-name}/
    ├── README.md          (project goal, participants, status)
-   ├── notes/             (meeting notes, ideas)
-   ├── research/          (background material)
+   ├── notes/README.md    (meeting notes, ideas)
+   ├── research/README.md (background material)
    └── tasks.md           (prioritized to-do list)
    ```
 

@@ -1,7 +1,26 @@
 ---
 name: workflow-recorder
-trigger_keywords: [Workflow, Automation, Automate, Record a workflow, Create a process, Whenever, Every time, Repeatable, Routine, Create a template, Create a skill, New skill]
-tools_required: [write_file, create_skill, search_memory, save_to_memory, list_skills, read_file]
+description: Turn a repeatable process into a reusable skill with trigger phrases and a test run.
+trigger_keywords:
+- workflow
+- automation
+- automate
+- create a process
+- whenever
+- every time
+- repeatable
+- create a skill
+- new skill
+- record this process
+- repeat this process
+- remember this and repeat
+- create a workflow template
+tools_required:
+- write_file
+- create_skill
+- search_memory
+- list_skills
+- read_file
 category: automation
 priority: 7
 success_count: 0
@@ -9,7 +28,8 @@ failure_count: 0
 total_uses: 0
 avg_score: 0.0
 last_used: null
-learned_from: [initial-setup]
+learned_from:
+- initial-setup
 ---
 # Workflow Recorder — “Show me once and I’ll do it every time”
 
@@ -51,28 +71,30 @@ to the skill format.
 - **Condition** — Does it always run, or only when a specific condition is met?
 
 ### 3. Map each step to an MCP tool
-| Action | Tool |
-|--------|------|
-| Read an email | `email_read` |
-| Create a file | `write_file` |
-| Search the web | `web_search` or `search_and_read` |
-| Set a reminder | `set_reminder` |
-| Save to the vault | `vault_save` |
-| Run a shell command | `exec_command` |
-| Run code | `run_python` |
+For each step, identify an available tool that the new skill is allowed to use.
+For example, a reminder step needs a scheduling tool, the reminder text, and
+a time. Record the actual tool name and parameters in the new skill without
+performing the step. If no suitable tool exists, explain the gap and suggest
+an alternative.
 
-If no tool fits a step, tell the user and suggest an alternative.
+List only the tools needed by the new workflow in its `tools_required` field.
+Keep those permissions separate from the recorder's own permissions.
 
 ### 4. Define trigger phrases
 Ask the user, “What would you say to start this workflow?”
 Collect at least five English keywords or phrases.
 
 ### 5. Generate the skill file
-Use `create_skill` or `write_file` to create a Markdown file from this template.
+For a preview, show the Markdown in chat and stop. To register a new skill,
+use `create_skill` with the name, description, category, comma-separated
+keywords and tool names, and the Markdown body without the header. If the user
+requests a local file instead, use `write_file` with the complete template
+below. Replace all placeholders and check the saved file with `read_file`.
 
 ```markdown
 ---
 name: {slug}
+description: "{Short description of the workflow}"
 trigger_keywords: [{keyword1}, {keyword2}, ...]
 tools_required: [{tool1}, {tool2}, ...]
 category: automation
@@ -95,9 +117,10 @@ priority: 5
 ```
 
 ### 6. Test the skill
-Ask the user, “Should I run the workflow once now to check that everything works?”
+For a local file only, report its path and stop. For a registered skill,
+ask the user, “Should I run the workflow once now to check that everything works?”
 
-If the user agrees, run the new skill once and check the result.
+If the user agrees, test the registered skill under its own permissions and check the result.
 If anything fails, correct the skill file and test again.
 
 ### 7. Confirm the result
@@ -116,5 +139,5 @@ Explain that they can say “Edit skill {name}” to change it at any time or
 - The new skill exists in the registry.
 - It has at least five meaningful trigger keywords or phrases.
 - Each step maps to a specific tool.
-- The skill has completed a successful test run.
+- If the user requested a test, report whether the skill completed it successfully.
 - The user knows how to edit or disable the skill.

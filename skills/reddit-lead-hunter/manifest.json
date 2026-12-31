@@ -1,32 +1,33 @@
 {
   "name": "reddit-lead-hunter",
   "version": "1.1.0",
-  "description": "Scans Reddit 24/7 for high-intent posts, scores them 0-100, and drafts context-aware replies via LLM",
+  "description": "Find potential customers on Reddit, score buying intent, and draft replies for review.",
   "author_github": "Alex8791-cyber",
   "license": "Apache-2.0",
   "category": "marketing",
   "tools_required": [
-    "web_search",
-    "search_and_read",
-    "write_file",
-    "run_python",
-    "send_message"
+    "social_scan",
+    "social_leads"
   ],
   "trigger_keywords": [
-    "Reddit",
-    "Lead Hunter",
-    "Reddit Scan",
-    "Social Listening",
-    "Lead Generation",
-    "Reddit Monitoring",
-    "Intent Score",
-    "Purchase Intent",
-    "Reddit Leads",
-    "Community Monitoring"
+    "Reddit leads",
+    "Reddit lead hunter",
+    "scan Reddit",
+    "Reddit scan",
+    "monitor Reddit",
+    "Reddit monitoring",
+    "Reddit for leads",
+    "subreddits",
+    "social listening",
+    "Reddit posts",
+    "Reddit discussions",
+    "scan r/",
+    "reddit lead",
+    "social leads"
   ],
   "priority": 7,
   "min_jarvis_version": "0.82.0",
-  "content_hash": "e41b3feacef32685d1fdce29f8730c3a27672331ae5bf4d2951f9f3c9bf0d144",
+  "content_hash": "741254f34dd9b692fcab9ad092f98003033dbb2c227efebf1c3c8e69509c66ae",
   "dependencies": [
     "pydantic>=2.0.0",
     "httpx>=0.27.0"

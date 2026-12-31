@@ -1,7 +1,20 @@
 ---
 name: todo-management
-trigger_keywords: [To-Do, Tasks, ToDo, List, Task List, organize, Planning]
-tools_required: [search_memory, write_file]
+description: Read and update a task list, organize priorities, and track deadlines.
+trigger_keywords:
+- to-do
+- todo list
+- to do list
+- tasks
+- task list
+- new task
+- organize my tasks
+- what's left to do
+- prioritize my tasks
+tools_required:
+- search_memory
+- read_file
+- write_file
 category: productivity
 priority: 5
 success_count: 0
@@ -9,7 +22,8 @@ failure_count: 0
 total_uses: 0
 avg_score: 0.0
 last_used: null
-learned_from: [initial-setup]
+learned_from:
+- initial-setup
 ---
 # Task and To-Do Management
 
@@ -25,14 +39,18 @@ Typical requests include "Organize my task list", "Add a new task", and
 - Criteria for prioritizing tasks, such as importance or deadline
 
 ## Workflow
-1. **Load the current list** — Use `search_memory` or `read_file` to look for
-   existing task lists in episodic memory or workspace files.
+1. **Load the current list** — Use `search_memory` to find relevant tasks.
+   Read the user's task file with `read_file` before making changes.
+   For a new list, check the intended workspace path, `todo-{date}.md`, with
+   `read_file` first. Start fresh only if the file is absent. If the file exists
+   but cannot be read in full, report the problem and leave it untouched.
 2. **Ask about new tasks** — Ask the user for new tasks, deadlines, and priorities.
 3. **Update the list** — Add new tasks, revise existing ones, and sort by priority.
-4. **Summarize the tasks** — Group the to-do list into categories such as
+4. **Group the tasks** — Organize the to-do list into categories such as
    "Today", "This Week", and "Later".
-5. **Save the list** — Use `write_file` to save the list as `todo-{date}.md`
-   in the workspace.
+5. **Save the list if requested** — Use `write_file` to write the merged list
+   to the checked path. Preserve existing tasks and notes unless the user
+   requests changes to them. For a preview, show the list in chat only.
 
 ## Common pitfalls
 - Flag and prioritize overdue tasks.
@@ -41,4 +59,4 @@ Typical requests include "Organize my task list", "Add a new task", and
 ## Quality criteria
 - The list includes every task with its priority and deadline.
 - The user can easily distinguish short-term and long-term tasks.
-- The file is saved in the workspace.
+- Any requested file update includes all retained tasks and notes.

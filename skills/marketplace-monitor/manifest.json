@@ -1,26 +1,29 @@
 {
   "name": "marketplace-monitor",
   "version": "1.0.0",
-  "description": "Marketplace Monitor",
+  "description": "Compare listings and prices, flag suspicious offers, and schedule price checks on request.",
   "author_github": "Alex8791-cyber",
   "category": "productivity",
   "tools_required": [
     "web_search",
     "search_and_read",
-    "deep_research",
     "set_reminder",
     "save_to_memory"
   ],
   "trigger_keywords": [
     "marketplace",
-    "online marketplace",
-    "deal",
-    "offer",
-    "track prices",
     "price monitor",
-    "affordable",
-    "cheap"
+    "track prices",
+    "price alert",
+    "compare prices",
+    "best deals",
+    "monitor eBay",
+    "watch eBay",
+    "Kleinanzeigen",
+    "track the price"
   ],
   "priority": 5,
-  "content_hash": "a5a7122b2c78a6c98f7b8507e7e808d23f1e8d973f55db9b3ff2ee9afde4ba51"
+  "content_hash": "1961159cc4784f3904853d0e98144ffd545408619b988438b41e12e0bb8898ce",
+  "license": "Apache-2.0",
+  "min_jarvis_version": "0.60.0"
 }

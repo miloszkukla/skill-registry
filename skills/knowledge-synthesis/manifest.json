@@ -1,7 +1,7 @@
 {
   "name": "knowledge-synthesis",
   "version": "1.0.0",
-  "description": "Knowledge Synthesis",
+  "description": "Compare stored knowledge with current sources, identify contradictions, and trace changes over time.",
   "author_github": "Alex8791-cyber",
   "category": "analysis",
   "tools_required": [
@@ -12,17 +12,26 @@
     "vault_save"
   ],
   "trigger_keywords": [
-    "Synthesis",
-    "combine",
-    "overview",
+    "knowledge synthesis",
+    "synthesize",
     "big picture",
     "what do we know",
     "current knowledge",
     "contradictions",
     "timeline",
     "knowledge gaps",
-    "fact check"
+    "fact check",
+    "fact-check",
+    "still accurate",
+    "everything we know",
+    "still missing about",
+    "give me an overview",
+    "has the topic evolved",
+    "what's missing",
+    "knowledge overview"
   ],
   "priority": 6,
-  "content_hash": "5d17b0e58d1064fa7cd43a6046c90ab258dc8cfb95216e590b8556e815d86a89"
+  "content_hash": "da87e8e4e1cebb6451a1859b600377db668b5f266ebab06b98b94445c4941d63",
+  "license": "Apache-2.0",
+  "min_jarvis_version": "0.60.0"
 }

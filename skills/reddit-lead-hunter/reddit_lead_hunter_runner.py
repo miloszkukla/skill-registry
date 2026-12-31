@@ -15,6 +15,9 @@ The public Reddit feed requires no API key.
 import argparse
 import json
 import logging
+from collections.abc import Callable
+
+import httpx
 
 from reddit_lead_hunter import (
     LeadHunterConfig,
@@ -27,15 +30,20 @@ from reddit_lead_hunter import (
 # Logging
 # ---------------------------------------------------------------------------
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(name)s — %(message)s",
-    handlers=[
-        logging.StreamHandler(),
-        logging.FileHandler("reddit_lead_hunter.log", encoding="utf-8"),
-    ],
-)
 logger = logging.getLogger("cognithor.runner")
+
+
+def configure_logging(debug: bool) -> None:
+    logging.basicConfig(
+        level=logging.DEBUG if debug else logging.INFO,
+        format="%(asctime)s [%(levelname)s] %(name)s — %(message)s",
+        handlers=[
+            logging.StreamHandler(),
+            logging.FileHandler("reddit_lead_hunter.log", encoding="utf-8"),
+        ],
+    )
+    # HTTPX request logs contain the complete Slack webhook URL.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
 
 
 # ---------------------------------------------------------------------------
@@ -53,15 +61,20 @@ def file_notification(lead: RedditLead, output_path: str = "leads_output.jsonl")
         f.write(json.dumps(lead.to_dict(), ensure_ascii=False) + "\n")
 
 
-def build_slack_notification(webhook_url: str) -> callable:
-    """Create a Slack webhook callback. Install httpx with pip install httpx."""
-    import httpx
+def build_slack_notification(webhook_url: str) -> Callable[[RedditLead], None]:
+    """Create a Slack webhook callback without exposing its URL in errors."""
 
     def _notify(lead: RedditLead) -> None:
         text = lead.to_notification_text()
         # Convert Markdown bold text to Slack mrkdwn.
         slack_text = text.replace("**", "*")
-        httpx.post(webhook_url, json={"text": slack_text}, timeout=10)
+        try:
+            response = httpx.post(webhook_url, json={"text": slack_text}, timeout=10)
+            response.raise_for_status()
+        except httpx.HTTPStatusError as e:
+            raise RuntimeError(f"Slack returned HTTP {e.response.status_code}") from None
+        except (httpx.HTTPError, httpx.InvalidURL) as e:
+            raise RuntimeError(f"Slack request failed ({type(e).__name__})") from None
 
     return _notify
 
@@ -87,16 +100,19 @@ def parse_args() -> argparse.Namespace:
         "--subreddits",
         nargs="+",
         default=["LocalLLaMA", "SaaS", "agentframework", "MachineLearning"],
-        help="Subreddit names without the 'r/' prefix",
+        help="Subreddit names with or without the 'r/' prefix",
     )
     p.add_argument("--min-score", type=int, default=60, help="Minimum intent score (0-100)")
-    p.add_argument("--posts-per-sub", type=int, default=100)
+    p.add_argument("--posts-per-sub", type=int, default=100, help="Posts per subreddit (10-500)")
     p.add_argument("--interval", type=int, default=1800, help="Time between scans in seconds")
     p.add_argument("--llm-provider", default="ollama")
     p.add_argument("--llm-model", default="qwen2.5:27b")
     p.add_argument("--llm-url", default="http://localhost:11434")
     p.add_argument("--once", action="store_true", help="Run one scan and exit")
-    p.add_argument("--export", help="Export leads to <PATH> as JSON")
+    p.add_argument(
+        "--export", metavar="PATH",
+        help="Write a JSON array with --once, otherwise append JSON Lines",
+    )
     p.add_argument("--slack-webhook", help="Slack webhook URL for notifications")
     p.add_argument("--seen-db", default=".cognithor_reddit_seen.json")
     p.add_argument("--debug", action="store_true")
@@ -105,9 +121,7 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
-
-    if args.debug:
-        logging.getLogger().setLevel(logging.DEBUG)
+    configure_logging(args.debug)
 
     # Build the configuration.
     if args.config:
@@ -126,15 +140,18 @@ def main() -> None:
         )
 
     # Set up notification callbacks.
-    callbacks = [console_notification]
+    callbacks = {"console": console_notification}
     if args.slack_webhook:
-        callbacks.append(build_slack_notification(args.slack_webhook))
-    if args.export:
-        callbacks.append(lambda lead: file_notification(lead, args.export))
+        callbacks["Slack"] = build_slack_notification(args.slack_webhook)
+    if args.export and not args.once:
+        callbacks["JSON Lines"] = lambda lead: file_notification(lead, args.export)
 
     def combined_callback(lead: RedditLead) -> None:
-        for cb in callbacks:
-            cb(lead)
+        for channel, callback in callbacks.items():
+            try:
+                callback(lead)
+            except Exception as e:
+                logger.warning("%s notification failed for post %s: %s", channel, lead.post_id, e)
 
     seen_store = SeenPostStore(args.seen_db)
 
@@ -156,7 +173,7 @@ def main() -> None:
             result = skill.scan_once()
             print(f"\n{'═' * 60}")
             print(result.summary())
-            if args.export and result.leads_found:
+            if args.export:
                 skill.export_leads_json(result.leads_found, args.export)
         else:
             skill.run_continuous()

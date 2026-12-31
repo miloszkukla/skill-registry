@@ -1,7 +1,24 @@
 ---
 name: daily-report
-trigger_keywords: [End-of-Day Report, Daily Summary, today's summary, what did I do, Daily Recap, Daily Report, EOD, End of Day, Evening Briefing, what got done]
-tools_required: [search_memory, get_recent_episodes, get_core_memory, calendar_upcoming, list_directory, create_chart, write_file]
+description: Summarize today's activities, open tasks, and preparations for tomorrow.
+trigger_keywords:
+- end-of-day report
+- daily summary
+- today's summary
+- what did I do today
+- summarize my day
+- daily recap
+- daily report
+- EOD report
+- end of day
+- evening briefing
+- what got done
+- schedule tomorrow
+tools_required:
+- search_memory
+- get_recent_episodes
+- calendar_upcoming
+- write_file
 category: productivity
 priority: 6
 success_count: 0
@@ -9,7 +26,8 @@ failure_count: 0
 total_uses: 0
 avg_score: 0.0
 last_used: null
-learned_from: [initial-setup]
+learned_from:
+- initial-setup
 ---
 # Daily Report and Recap
 
@@ -68,7 +86,7 @@ Reply directly in the chat using this format. Skip file export by default.
 
 ### 6. Save a copy (optional)
 Only if the user explicitly requests a file, use `write_file` to save
-`~/.jarvis/workspace/report-{date}.md`.
+`~/.cognithor/workspace/report-{date}.md`.
 
 ## Common pitfalls
 - If there are no episodes, say "No activities recorded today." Never invent activities.

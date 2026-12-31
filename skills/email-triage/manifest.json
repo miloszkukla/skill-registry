@@ -1,22 +1,30 @@
 {
   "name": "email-triage",
   "version": "1.0.0",
-  "description": "Email Triage",
+  "description": "Sort a local mailbox by priority and produce a report of important messages and next steps.",
   "author_github": "Alex8791-cyber",
   "category": "productivity",
   "tools_required": [
     "read_file",
+    "list_directory",
     "write_file"
   ],
   "trigger_keywords": [
-    "Email",
-    "E-Mail",
-    "Mailbox",
-    "sort",
-    "triage",
-    "Incoming Mail",
-    "Inbox"
+    "email triage",
+    "e-mail triage",
+    "sort my email",
+    "sort emails",
+    "triage my email",
+    "mailbox",
+    "inbox",
+    "incoming mail",
+    "prioritize email",
+    "prioritize my email",
+    "summarize my email",
+    "categorize email"
   ],
   "priority": 5,
-  "content_hash": "478956d74e511129a008775ec646f4fb82f5952768b92d130e0e7a1bbdd4b400"
+  "content_hash": "242966cb3b1a8e110f3ccc4fbe251ff21062e35975183c1b894122c20f72f7f9",
+  "license": "Apache-2.0",
+  "min_jarvis_version": "0.60.0"
 }

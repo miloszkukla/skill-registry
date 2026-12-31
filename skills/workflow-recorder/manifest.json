@@ -1,31 +1,33 @@
 {
   "name": "workflow-recorder",
   "version": "1.0.0",
-  "description": "Workflow Recorder",
+  "description": "Turn a repeatable process into a reusable skill with trigger phrases and a test run.",
   "author_github": "Alex8791-cyber",
   "category": "automation",
   "tools_required": [
     "write_file",
     "create_skill",
     "search_memory",
-    "save_to_memory",
     "list_skills",
     "read_file"
   ],
   "trigger_keywords": [
-    "Workflow",
-    "Automation",
-    "Automate",
-    "Record a workflow",
-    "Create a process",
-    "Whenever",
-    "Every time",
-    "Repeatable",
-    "Routine",
-    "Create a template",
-    "Create a skill",
-    "New skill"
+    "workflow",
+    "automation",
+    "automate",
+    "create a process",
+    "whenever",
+    "every time",
+    "repeatable",
+    "create a skill",
+    "new skill",
+    "record this process",
+    "repeat this process",
+    "remember this and repeat",
+    "create a workflow template"
   ],
   "priority": 7,
-  "content_hash": "080ed5751cf2b3dfad557b2bfd2812ba4c8f292f42c1f4e8eb61c0b39af4ca03"
+  "content_hash": "50f50e52d20c55651daed005ac07bae490a4fdf52f878e4a20f8742104fd7d16",
+  "license": "Apache-2.0",
+  "min_jarvis_version": "0.60.0"
 }

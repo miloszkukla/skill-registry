@@ -1,7 +1,29 @@
 ---
 name: code-review
-trigger_keywords: [Code Review, Review, Pull Request, PR, Diff, Check code, Find bugs, Security Check, Code Quality, Suggest refactoring]
-tools_required: [git_diff, git_log, read_file, analyze_code, run_python, find_in_files, write_file]
+description: Review code changes for bugs, security issues, performance, maintainability, and test coverage.
+trigger_keywords:
+- code review
+- review this code
+- review my code
+- review the code
+- pull request
+- git diff
+- review the diff
+- check code
+- find bugs
+- code quality
+- suggest refactoring
+- PR review
+- 'PR #'
+- review a diff
+- review this diff
+tools_required:
+- git_diff
+- git_log
+- read_file
+- analyze_code
+- edit_file
+- find_in_files
 category: development
 priority: 6
 success_count: 0
@@ -9,14 +31,15 @@ failure_count: 0
 total_uses: 0
 avg_score: 0.0
 last_used: null
-learned_from: [initial-setup]
+learned_from:
+- initial-setup
 agent: coder
 ---
 # Code Review
 
 ## When to use
 Use this skill when the user asks for a review of a diff, a file, a pull request,
-or an entire directory. Typical requests include “Review this code,” “Check the PR,”
+or an entire directory. Typical requests include “Review this code,” “Check the pull request,”
 “Find bugs in X,” “Is this safe?” and “Assess the code quality of X.”
 
 ## Prerequisites
@@ -93,8 +116,9 @@ Reply directly in the chat using this format.
 ```
 
 ### 6. Implement fixes if requested
-If the user asks, apply the critical fixes. Use `run_python` for automated
-corrections and run the tests to check for regressions.
+If the user requests changes, use `edit_file` to apply targeted fixes.
+Recheck the diff and run `analyze_code` on the changed files. Identify the
+regression tests that cover each fix and report whether they were run.
 
 ## Common pitfalls
 - Limit the review to the 10–15 most relevant findings.

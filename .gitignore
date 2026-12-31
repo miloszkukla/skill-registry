@@ -1,0 +1,8 @@
+__pycache__/
+.pytest_cache/
+.venv/
+skills/reddit-lead-hunter/config.json
+.cognithor_reddit_seen.json
+reddit_lead_hunter.log
+leads.json
+leads.jsonl
