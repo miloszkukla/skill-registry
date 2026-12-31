@@ -1,12 +1,31 @@
 {
   "name": "math-renderer",
   "version": "1.0.0",
-  "description": "Renders mathematical formulas and equations to PDF via Typst",
+  "description": "Prepare equations as editable Typst source and provide a PDF version.",
   "author_github": "Alex8791-cyber",
   "license": "Apache-2.0",
   "category": "productivity",
-  "trigger_keywords": ["formel", "gleichung", "mathe", "integral", "matrix", "equation"],
-  "tools_required": ["typst_render"],
+  "trigger_keywords": [
+    "formula",
+    "equation",
+    "math renderer",
+    "math PDF",
+    "mathematical",
+    "integral",
+    "derivative",
+    "matrix",
+    "latex",
+    "summation",
+    "fraction",
+    "compute the sum",
+    "math expression"
+  ],
+  "tools_required": [
+    "write_file",
+    "document_export"
+  ],
   "max_tool_calls": 3,
-  "min_jarvis_version": "0.68.0"
+  "min_jarvis_version": "0.68.0",
+  "priority": 4,
+  "content_hash": "17956f0ad395530d711065a7f83d0e49a02b5d0f2aeeb17a3cbdda22092cbca8"
 }

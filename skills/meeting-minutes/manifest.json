@@ -1,0 +1,40 @@
+{
+  "name": "meeting-minutes",
+  "version": "1.0.0",
+  "description": "Turn recordings or notes into meeting minutes, decisions, action items, and optional follow-up drafts.",
+  "author_github": "Alex8791-cyber",
+  "category": "productivity",
+  "tools_required": [
+    "media_transcribe_audio",
+    "media_extract_text",
+    "write_file",
+    "search_memory",
+    "vault_save"
+  ],
+  "trigger_keywords": [
+    "meeting minutes",
+    "the minutes",
+    "meeting notes",
+    "meeting recap",
+    "transcript",
+    "transcribe",
+    "action items",
+    "meeting follow-up",
+    "what was discussed",
+    "what did we discuss",
+    "summarize the meeting",
+    "summarize my meeting",
+    "follow up on a meeting",
+    "draft follow-ups",
+    "meeting summary",
+    "draft the follow-up emails",
+    "take notes",
+    "transcribe the meeting",
+    "meeting transcript",
+    "extract decisions"
+  ],
+  "priority": 6,
+  "content_hash": "b87a1718261b955e14a8cb22e619c2ae136b6b9fc6713ba628a5357fad1d7149",
+  "license": "Apache-2.0",
+  "min_jarvis_version": "0.60.0"
+}

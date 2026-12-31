@@ -1,7 +1,24 @@
 ---
 name: reddit-lead-hunter
-trigger_keywords: [Reddit, Lead Hunter, Reddit Scan, Social Listening, Lead Generation, Reddit Monitoring, Intent Score, Kaufintent, Reddit Leads, Community Monitoring]
-tools_required: [web_search, search_and_read, write_file, run_python, send_message]
+description: Find potential customers on Reddit, score buying intent, and draft replies for review.
+trigger_keywords:
+- Reddit leads
+- Reddit lead hunter
+- scan Reddit
+- Reddit scan
+- monitor Reddit
+- Reddit monitoring
+- Reddit for leads
+- subreddits
+- social listening
+- Reddit posts
+- Reddit discussions
+- scan r/
+- reddit lead
+- social leads
+tools_required:
+- social_scan
+- social_leads
 category: marketing
 priority: 7
 success_count: 0
@@ -9,65 +26,64 @@ failure_count: 0
 total_uses: 0
 avg_score: 0.0
 last_used: null
-learned_from: [initial-setup]
+learned_from:
+- initial-setup
 agent: researcher
 ---
 
 # Reddit Lead Hunter
 
-## Wann anwenden
-Wenn der Benutzer Reddit nach potenziellen Kunden oder relevanten Diskussionen scannen moechte. Geeignet fuer Social Listening, Lead-Generierung und Community-Monitoring.
+## When to use
+Use this skill to find Reddit discussions where people are looking for a product or service. Show the user the relevant posts and draft replies for review.
 
-## Was dieser Skill macht
-1. Scannt konfigurierte Subreddits nach neuen Posts
-2. Filtert Spam, Konkurrenten und Low-Quality-Posts heraus
-3. Bewertet jeden Post mit einem Intent-Score von 0-100
-4. Draftet kontextbewusste Antworten im konfigurierten Ton
-5. Verhindert Duplikate ueber den integrierten SeenPostStore
-6. Kann kontinuierlich im Daemon-Modus laufen
+## In Cognithor
 
-## Voraussetzungen
-- Reddit API Key (kostenlos: reddit.com/prefs/apps, Script-App)
-- `pip install praw pydantic httpx`
-- Umgebungsvariablen: `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET`, `REDDIT_USER_AGENT`
+1. Ask which product and subreddits to monitor. Strip a single leading `r/` from each name if present.
+2. With social listening enabled, run a single scan. For example, to find potential Cognithor customers, call
+   `social_scan(platform="reddit", product="Cognithor", subreddits="LocalLLaMA,SaaS,Python", min_score=65)`.
+3. Report the scan counts. If the service returns an error, explain it and stop.
+4. Use `social_leads(platform="reddit", min_score=65)` to list matching leads. The results can include earlier scans. Include the score and link, and distinguish saved leads from newly reported ones.
+5. Check relevance and exclude duplicates, spam, and irrelevant promotions. Draft a short, helpful reply in the user's preferred tone based on the information available. Leave the draft in chat for review. Never post it automatically.
 
-## Nutzung
+## Standalone Python runner
 
-### Einmal-Scan
-```
-Scanne Reddit nach Leads fuer Cognithor in r/LocalLLaMA, r/SaaS und r/Python
-```
+The community installer downloads only `skill.md` and `manifest.json`. The two Cognithor tools above work independently of the Python runner. For continuous scans, exports, or Slack notifications, get the full `skills/reddit-lead-hunter/` folder from the same revision of the [registry repository](https://github.com/miloszkukla/skill-registry) or its ZIP archive.
 
-### Konfigurierter Daemon
+Open a terminal in that folder with Python 3.10 or later and an active virtual environment. Install the dependencies, copy `config.example.json` to `config.json`, and update the settings for your product and model before scanning.
+
 ```bash
-python reddit_lead_hunter_runner.py --config config.example.json
+python -m pip install -r requirements.txt
+python reddit_lead_hunter_runner.py --help
 ```
 
-### Mit Slack-Benachrichtigung
+The runner reads Reddit's public JSON feed without a Reddit API key. It sends post text to the configured model for scoring and drafting. Use a local model for local processing. Keep credentials and webhook URLs private.
+
+### Single scan
 ```bash
-python reddit_lead_hunter_runner.py --once --slack-webhook "https://hooks.slack.com/..."
+python reddit_lead_hunter_runner.py --config config.json --once --export leads.json
 ```
 
-## Konfiguration (config.example.json)
-- `product_name` — Name deines Produkts
-- `product_description` — Ein-Satz-Beschreibung fuer die KI-Scoring-Prompts
-- `reply_tone` — Gewuenschter Antwort-Stil (z.B. "helpful, technically credible")
-- `subreddits` — Liste der zu ueberwachenden Subreddits
-- `min_intent_score` — Minimum-Score fuer einen Lead (0-100, empfohlen: 65)
-- `scan_interval_seconds` — Pause zwischen Scans (Standard: 1800 = 30 Min)
-- `llm_provider` — ollama, openai, oder anthropic
-- `llm_model` — Modellname (z.B. qwen2.5:27b)
+Each completed scan replaces the export with a JSON array, including `[]` when no leads qualify. Choose a dedicated output file.
 
-## Enthaltene Dateien
-- `reddit_lead_hunter.py` — Kern-Skill (Scan, Scoring, Drafting, Export)
-- `reddit_lead_hunter_runner.py` — CLI Runner mit Daemon-Modus und Slack-Webhook
-- `config.example.json` — Beispiel-Konfiguration
-- `requirements.txt` — Python-Abhaengigkeiten
-- `test_reddit_lead_hunter.py` — 54 Tests (komplett gemockt, kein API-Key noetig)
+If the model fails to score a post or draft a reply, the runner counts it as deferred. A later scan can retry it if it is still in the feed.
 
-## Cognithor-Vorteile gegenueber Huntopic
-- 16 LLM-Anbieter statt 1
-- 5-Tier Memory verhindert Duplikate persistent
-- 17 Notification-Channels (Slack, Telegram, Discord, ...)
-- Lokaler Betrieb via Ollama (DSGVO-konform)
-- Audit-Trail via Hashline Guard
+### Continuous monitoring
+```bash
+python reddit_lead_hunter_runner.py --config config.json --export leads.jsonl
+```
+
+Without `--once`, the runner appends one JSON object per lead to a JSON Lines file. Stop with Ctrl+C. Keep the two export formats in separate files. The runner stores seen post IDs in `.cognithor_reddit_seen.json`. Use a separate `--seen-db` path for each product.
+
+### Optional Slack notifications
+Only if the user requests delivery to a specific Slack channel, configure its webhook and pass it with `--slack-webhook "$SLACK_WEBHOOK_URL"`. The notification includes the post title, author, URL, score, reasoning, and suggested reply.
+
+### Configuration
+- `product_name` and `product_description` identify the product and explain its use in one sentence.
+- `reply_tone` sets the style of draft replies.
+- `subreddits` lists the communities to monitor.
+- `posts_per_subreddit` sets the maximum posts per scan for each community (10–500, default 100).
+- `min_intent_score` sets the minimum score for a lead (0–100, default 60, example 65).
+- `scan_interval_seconds` controls the delay between scans (default 1,800 seconds).
+- `llm_provider`, `llm_model`, `llm_base_url`, and `llm_api_key` configure Ollama, an OpenAI-compatible provider, or Anthropic. The sample uses a local Ollama model.
+
+Run `python -m unittest discover` in this directory to test the runner and skill with mocked external services.

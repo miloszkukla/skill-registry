@@ -1,12 +1,22 @@
 {
   "name": "markdown-to-pdf",
   "version": "1.0.0",
-  "description": "Convert Markdown text to high-quality PDF via Typst",
+  "description": "Turn Markdown headings, lists, and tables into a readable PDF with a title and paragraphs.",
   "author_github": "Alex8791-cyber",
   "license": "Apache-2.0",
   "category": "productivity",
-  "trigger_keywords": ["markdown", "md", "konvertieren", "convert", "pdf"],
-  "tools_required": ["typst_render"],
+  "trigger_keywords": [
+    "markdown to pdf",
+    "markdown as pdf",
+    "export markdown",
+    ".md to pdf",
+    "markdown"
+  ],
+  "tools_required": [
+    "document_export"
+  ],
   "max_tool_calls": 3,
-  "min_jarvis_version": "0.68.0"
+  "min_jarvis_version": "0.68.0",
+  "priority": 4,
+  "content_hash": "448360c78526a98e5bc5e5cc0422a9de2099f2b20bbb26155da394fc4b42bedb"
 }

@@ -1,12 +1,32 @@
 {
   "name": "typst-documents",
   "version": "1.0.0",
-  "description": "High-quality PDF document generation with Typst templates",
+  "description": "Create editable Typst documents and PDF copies for reports, letters, invoices, and other business documents.",
   "author_github": "Alex8791-cyber",
   "license": "Apache-2.0",
   "category": "productivity",
-  "trigger_keywords": ["typst", "pdf", "bericht", "rechnung", "brief", "template", "vorlage"],
-  "tools_required": ["typst_render", "template_list", "template_render"],
+  "trigger_keywords": [
+    "typst",
+    "invoice",
+    "business letter",
+    "academic paper",
+    "letter template",
+    "report template",
+    "generate a report",
+    "create a report",
+    "write a report",
+    "professional CV",
+    "business quote",
+    "document template",
+    "PDF template",
+    "typeset a report"
+  ],
+  "tools_required": [
+    "write_file",
+    "document_export"
+  ],
   "max_tool_calls": 5,
-  "min_jarvis_version": "0.68.0"
+  "min_jarvis_version": "0.68.0",
+  "priority": 4,
+  "content_hash": "bd93ff2fa28ab1511f372b3f1d2e5bc3eb92563d94e57f833585890d84137244"
 }

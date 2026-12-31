@@ -1,14 +1,14 @@
 """
-tests/test_reddit_lead_hunter.py
-==================================
-Vollständige Test-Suite für den Reddit Lead Hunter Skill.
+test_reddit_lead_hunter.py
+==========================
+Full test suite for the Reddit Lead Hunter skill.
 
-Ausführen:
-    pytest tests/test_reddit_lead_hunter.py -v
-    pytest tests/test_reddit_lead_hunter.py -v --tb=short  # Kurzausgabe
+Run the tests from this directory.
+    pytest test_reddit_lead_hunter.py -v
+    pytest test_reddit_lead_hunter.py -v --tb=short  # Short tracebacks
 
-Alle externen Abhängigkeiten (Reddit API, LLM) werden gemockt.
-Kein Netzwerkzugriff nötig.
+The tests mock all external services (Reddit API and LLM).
+No network access is required.
 """
 
 from __future__ import annotations
@@ -17,15 +17,15 @@ import json
 import os
 import tempfile
 import unittest
-from dataclasses import asdict
-from datetime import datetime, timezone
+from datetime import datetime
+from pathlib import Path
 from typing import Any
-from unittest.mock import MagicMock, Mock, patch, call
+from unittest.mock import MagicMock, patch
 
-import sys
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+import httpx
 
-from skills.reddit_lead_hunter import (
+import reddit_lead_hunter_runner as runner
+from reddit_lead_hunter import (
     IntentScorer,
     LeadHunterConfig,
     LLMClient,
@@ -38,11 +38,11 @@ from skills.reddit_lead_hunter import (
 
 
 # ---------------------------------------------------------------------------
-# Fixtures & Hilfsfunktionen
+# Fixtures and helper functions
 # ---------------------------------------------------------------------------
 
 def make_config(**overrides: Any) -> LeadHunterConfig:
-    """Erstellt eine Test-Konfiguration mit sicheren Dummy-Credentials."""
+    """Create a configuration for testing against the public JSON feed."""
     defaults = dict(
         product_name="Cognithor",
         product_description="Open-source Agent Operating System",
@@ -52,8 +52,6 @@ def make_config(**overrides: Any) -> LeadHunterConfig:
         llm_provider="ollama",
         llm_model="test-model",
         llm_base_url="http://localhost:11434",
-        reddit_client_id="test_client_id",
-        reddit_client_secret="test_client_secret",
         reddit_user_agent="test:cognithor:v1",
     )
     defaults.update(overrides)
@@ -70,19 +68,30 @@ def make_mock_post(
     author: str = "test_user",
     created_utc: float = 1700000000.0,
     permalink: str = "/r/LocalLLaMA/comments/abc123/test_post/",
-) -> MagicMock:
-    """Erstellt einen Mock für ein praw.models.Submission-Objekt."""
-    post = MagicMock()
-    post.id = post_id
-    post.title = title
-    post.selftext = body
-    post.subreddit.display_name = subreddit_name
-    post.score = score
-    post.num_comments = num_comments
-    post.author = author
-    post.created_utc = created_utc
-    post.permalink = permalink
-    return post
+) -> dict[str, Any]:
+    """Build a post in the format returned by the public JSON feed."""
+    return {
+        "id": post_id,
+        "title": title,
+        "selftext": body,
+        "subreddit": subreddit_name,
+        "score": score,
+        "num_comments": num_comments,
+        "author": author,
+        "created_utc": created_utc,
+        "permalink": permalink,
+    }
+
+
+def feed_response(posts: list[dict[str, Any]], after: str | None = None) -> httpx.Response:
+    data: dict[str, Any] = {"children": [{"data": post} for post in posts]}
+    if after is not None:
+        data["after"] = after
+    return httpx.Response(
+        200,
+        request=httpx.Request("GET", "https://www.reddit.com/r/test/new.json"),
+        json={"data": data},
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -97,8 +106,8 @@ class TestLeadHunterConfig(unittest.TestCase):
         self.assertEqual(config.subreddits, ["LocalLLaMA", "SaaS"])
 
     def test_subreddit_r_prefix_stripped(self) -> None:
-        config = make_config(subreddits=["r/LocalLLaMA", "r/SaaS", "MachineLearning"])
-        self.assertEqual(config.subreddits, ["LocalLLaMA", "SaaS", "MachineLearning"])
+        config = make_config(subreddits=["r/LocalLLaMA", "  r/rust  ", "redditdev", "r/ SaaS "])
+        self.assertEqual(config.subreddits, ["LocalLLaMA", "rust", "redditdev", "SaaS"])
 
     def test_min_intent_score_validation(self) -> None:
         with self.assertRaises(Exception):
@@ -108,7 +117,7 @@ class TestLeadHunterConfig(unittest.TestCase):
 
     def test_posts_per_subreddit_validation(self) -> None:
         with self.assertRaises(Exception):
-            make_config(posts_per_subreddit=5)  # unter minimum 10
+            make_config(posts_per_subreddit=5)  # Below the minimum of 10
         with self.assertRaises(Exception):
             make_config(posts_per_subreddit=501)
 
@@ -117,8 +126,6 @@ class TestLeadHunterConfig(unittest.TestCase):
             "product_name": "TestProduct",
             "product_description": "A test product",
             "subreddits": ["Python"],
-            "reddit_client_id": "id",
-            "reddit_client_secret": "secret",
         }
         with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
             json.dump(data, f)
@@ -129,16 +136,14 @@ class TestLeadHunterConfig(unittest.TestCase):
         finally:
             os.unlink(tmp_path)
 
-    def test_env_loading(self) -> None:
-        with patch.dict(os.environ, {
-            "REDDIT_CLIENT_ID": "env_client_id",
-            "REDDIT_CLIENT_SECRET": "env_secret",
-        }):
-            config = LeadHunterConfig(
+    def test_from_env_without_reddit_credentials(self) -> None:
+        with patch.dict(os.environ, clear=True):
+            config = LeadHunterConfig.from_env(
                 product_name="Test",
                 product_description="Test desc",
+                reddit_user_agent="test:cognithor:v1",
             )
-            self.assertEqual(config.reddit_client_id, "env_client_id")
+            self.assertEqual(config.reddit_user_agent, "test:cognithor:v1")
 
 
 # ---------------------------------------------------------------------------
@@ -182,13 +187,13 @@ class TestRedditLead(unittest.TestCase):
 
     def test_detected_at_is_iso_format(self) -> None:
         lead = self._make_lead()
-        # Sollte ISO-Datetime sein
+        # The timestamp should be in ISO format.
         datetime.fromisoformat(lead.detected_at)
 
     def test_to_dict_serializable(self) -> None:
         lead = self._make_lead()
         d = lead.to_dict()
-        # Muss JSON-serialisierbar sein
+        # The dictionary must be JSON serializable.
         json_str = json.dumps(d)
         restored = json.loads(json_str)
         self.assertEqual(restored["post_id"], "xyz789")
@@ -241,7 +246,7 @@ class TestScanResult(unittest.TestCase):
         self.assertIn("100", summary)
         self.assertIn("40", summary)
         self.assertIn("55", summary)
-        self.assertIn("0 Leads", summary)
+        self.assertIn("0 leads", summary)
 
 
 # ---------------------------------------------------------------------------
@@ -277,7 +282,7 @@ class TestSeenPostStore(unittest.TestCase):
 
     def test_persistence_across_instances(self) -> None:
         self.store.mark_seen("persistent_post")
-        # Neue Instanz, gleiche Datei
+        # New instance, same file
         store2 = SeenPostStore(self.tmp_file)
         self.assertTrue(store2.already_seen("persistent_post"))
 
@@ -383,13 +388,13 @@ class TestIntentScorer(unittest.TestCase):
 
     def test_invalid_json_returns_zero(self) -> None:
         scorer, mock_llm = self._make_scorer()
-        mock_llm.complete.return_value = "Das ist kein JSON!"
+        mock_llm.complete.return_value = "This is not JSON!"
         score, reasoning = scorer.score(make_mock_post())
         self.assertEqual(score, 0)
-        self.assertIn("fehlgeschlagen", reasoning.lower())
+        self.assertIn("failed", reasoning.lower())
 
     def test_json_embedded_in_text_parsed(self) -> None:
-        """LLM gibt manchmal JSON in Text ein — muss trotzdem funktionieren."""
+        """Parse JSON even when the LLM adds surrounding text."""
         scorer, mock_llm = self._make_scorer()
         mock_llm.complete.return_value = 'Sure! Here is the result: {"score": 65, "reasoning": "Relevant"} Hope that helps!'
         score, _ = scorer.score(make_mock_post())
@@ -401,9 +406,9 @@ class TestIntentScorer(unittest.TestCase):
         long_body = "x" * 5000
         post = make_mock_post(body=long_body)
         scorer.score(post)
-        # Im Prompt sollte der Body auf 1000 Zeichen begrenzt sein
+        # Limit the post body to 1,000 characters in the prompt.
         prompt_used = mock_llm.complete.call_args[0][0]
-        # 1000 'x' drin, aber nicht 5000
+        # Only the first 1,000 of the 5,000 'x' characters should appear.
         self.assertIn("x" * 100, prompt_used)
         self.assertNotIn("x" * 1001, prompt_used)
 
@@ -424,26 +429,27 @@ class TestReplyDrafter(unittest.TestCase):
         self.assertIn("Cognithor", result)
 
     def test_draft_fallback_on_error(self) -> None:
-        import httpx
         config = make_config()
         mock_llm = MagicMock(spec=LLMClient)
         mock_llm.complete.side_effect = httpx.HTTPError("Connection refused")
         drafter = ReplyDrafter(mock_llm, config)
         result = drafter.draft(make_mock_post())
-        self.assertIn("konnte nicht generiert werden", result)
+        self.assertIn("Could not generate a draft reply", result)
 
     def test_product_name_in_prompt(self) -> None:
-        config = make_config(product_name="SuperAgent")
+        config = make_config(product_name="SuperAgent", product_description="A test assistant")
         mock_llm = MagicMock(spec=LLMClient)
         mock_llm.complete.return_value = "Reply text"
         drafter = ReplyDrafter(mock_llm, config)
         drafter.draft(make_mock_post())
         prompt = mock_llm.complete.call_args[0][0]
         self.assertIn("SuperAgent", prompt)
+        self.assertIn(config.product_description, prompt)
+        self.assertNotIn("cognithor", prompt.lower())
 
 
 # ---------------------------------------------------------------------------
-# Tests: RedditLeadHunterSkill (Integration, vollständig gemockt)
+# Tests: RedditLeadHunterSkill (fully mocked integration tests)
 # ---------------------------------------------------------------------------
 
 class TestRedditLeadHunterSkill(unittest.TestCase):
@@ -458,17 +464,20 @@ class TestRedditLeadHunterSkill(unittest.TestCase):
 
         with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as f:
             seen_path = f.name
-        os.unlink(seen_path)  # SeenPostStore legt Datei selbst an
+        os.unlink(seen_path)  # SeenPostStore creates its own file.
         seen_store = SeenPostStore(seen_path)
 
-        # Alle externen Abhängigkeiten mocken
-        with patch("praw.Reddit"):
+        self.addCleanup(seen_store.clear)
+        sleep = patch("reddit_lead_hunter.time.sleep")
+        sleep.start()
+        self.addCleanup(sleep.stop)
+        with patch("httpx.Client"):
             skill = RedditLeadHunterSkill(
                 config=config,
                 seen_store=seen_store,
                 notification_callback=notification_callback,
             )
-            # LLM-Responses mocken
+            # Mock the LLM responses.
             skill._scorer = MagicMock()
             skill._scorer.score.return_value = (score, f"Score {score} — relevant post")
             skill._drafter = MagicMock()
@@ -479,15 +488,10 @@ class TestRedditLeadHunterSkill(unittest.TestCase):
     def _inject_reddit_posts(
         self, skill: RedditLeadHunterSkill, posts_per_sub: list[list]
     ) -> None:
-        """Injiziert Mock-Posts pro Subreddit."""
-        subreddit_mocks = []
-        for posts in posts_per_sub:
-            sub_mock = MagicMock()
-            sub_mock.new.return_value = posts
-            subreddit_mocks.append(sub_mock)
-        skill._reddit.subreddit.side_effect = subreddit_mocks
+        """Inject mock posts for each subreddit."""
+        skill._http.get.side_effect = [feed_response(posts) for posts in posts_per_sub]
 
-    # --- Basis-Funktionalität ---
+    # --- Basic functionality ---
 
     def test_scan_once_returns_scan_result(self) -> None:
         skill, _ = self._make_skill()
@@ -525,12 +529,49 @@ class TestRedditLeadHunterSkill(unittest.TestCase):
 
     def test_short_title_post_skipped(self) -> None:
         skill, _ = self._make_skill(score=90)
-        post = make_mock_post(title="Hi")  # Unter 15 Zeichen
+        post = make_mock_post(title="Hi")  # Fewer than 15 characters
         self._inject_reddit_posts(skill, [[post], []])
         result = skill.scan_once()
         self.assertEqual(result.lead_count, 0)
 
-    # --- Notification-Callback ---
+    def test_scoring_failures_are_retryable_even_with_zero_threshold(self) -> None:
+        config = make_config(subreddits=["rust"], min_intent_score=0)
+        skill, seen = self._make_skill(config)
+        skill._scorer = IntentScorer(skill._llm, config)
+        skill._llm.complete = MagicMock(side_effect=[
+            httpx.ReadTimeout("LLM timed out"), '{"score": null}', '{}',
+            '{"score": 0, "reasoning": "No match"}',
+            '{"score": 85}', '{"score": 75}', '{"score": 95}',
+        ])
+        posts = [make_mock_post(str(i)) for i in range(4)]
+        self._inject_reddit_posts(skill, [posts, posts])
+        first = skill.scan_once()
+        self.assertEqual(first.posts_deferred, 3)
+        self.assertEqual(first.lead_count, 1)
+        self.assertEqual(seen.count(), 1)
+        second = skill.scan_once()
+        self.assertEqual(second.lead_count, 3)
+        self.assertEqual(second.posts_skipped_duplicate, 1)
+        self.assertEqual(seen.count(), 4)
+
+    def test_drafting_errors_do_not_mark_post_seen_or_send_placeholder(self) -> None:
+        callback = MagicMock()
+        skill, seen = self._make_skill(make_config(subreddits=["rust"]), notification_callback=callback)
+        skill._drafter = ReplyDrafter(skill._llm, skill.config)
+        skill._llm._client.post.side_effect = [
+            httpx.ReadTimeout("LLM timed out"),
+            MagicMock(**{"json.return_value": {"response": None}}),
+            MagicMock(**{"json.return_value": {"response": "Draft reply"}}),
+        ]
+        self._inject_reddit_posts(skill, [[make_mock_post()]] * 3)
+        for _ in range(2):
+            self.assertEqual(skill.scan_once().posts_deferred, 1)
+            self.assertEqual(seen.count(), 0)
+            callback.assert_not_called()
+        self.assertEqual(skill.scan_once().lead_count, 1)
+        callback.assert_called_once()
+
+    # --- Notification callback ---
 
     def test_notification_callback_called_for_lead(self) -> None:
         callback = MagicMock()
@@ -558,11 +599,11 @@ class TestRedditLeadHunterSkill(unittest.TestCase):
         skill, _ = self._make_skill(score=75, notification_callback=bad_callback)
         post = make_mock_post()
         self._inject_reddit_posts(skill, [[post], []])
-        # Darf keine Exception werfen
+        # The scan should finish without raising an exception.
         result = skill.scan_once()
-        self.assertEqual(result.lead_count, 1)  # Lead trotzdem gezählt
+        self.assertEqual(result.lead_count, 1)  # The lead still counts.
 
-    # --- Multi-Subreddit ---
+    # --- Multiple subreddits ---
 
     def test_multiple_subreddits_scanned(self) -> None:
         config = make_config(subreddits=["LocalLLaMA", "SaaS", "Python"])
@@ -575,18 +616,50 @@ class TestRedditLeadHunterSkill(unittest.TestCase):
         self.assertEqual(len(result.subreddits_scanned), 3)
 
     def test_subreddit_error_does_not_crash_skill(self) -> None:
-        config = make_config(subreddits=["LocalLLaMA", "PrivateSub"])
+        config = make_config(subreddits=["PrivateSub", "LocalLLaMA"])
         skill, _ = self._make_skill(config=config, score=75)
-        good_sub = MagicMock()
-        good_sub.new.return_value = [make_mock_post("good_post")]
-        bad_sub = MagicMock()
-        bad_sub.new.side_effect = Exception("Subreddit banned")
-        skill._reddit.subreddit.side_effect = [good_sub, bad_sub]
+        skill._http.get.side_effect = [
+            httpx.HTTPError("Private subreddit"),
+            feed_response([make_mock_post("good_post")]),
+        ]
         result = skill.scan_once()
-        # Skill läuft weiter trotz Fehler in einem Subreddit
-        self.assertGreaterEqual(result.posts_checked, 0)
+        self.assertEqual(result.posts_checked, 1)
+        self.assertEqual(result.leads_found[0].post_id, "good_post")
 
-    # --- Lead-Felder ---
+    def test_pagination_requests_only_remaining_posts_and_pauses(self) -> None:
+        skill, _ = self._make_skill()
+        skill._http.get.side_effect = [
+            feed_response([make_mock_post(str(i)) for i in range(100)], "next"),
+            feed_response([make_mock_post("last")], "more"),
+        ]
+        with patch("reddit_lead_hunter.time.sleep") as sleep:
+            posts = skill._fetch_subreddit_posts("rust", 101)
+        sleep.assert_called_once_with(1.0)
+        self.assertEqual(len(posts), 101)
+        first, second = skill._http.get.call_args_list
+        self.assertEqual(first.kwargs["params"], {"limit": 100, "raw_json": 1})
+        self.assertEqual(second.kwargs["params"], {"limit": 1, "raw_json": 1, "after": "next"})
+
+    def test_pagination_stops_on_repeated_cursor_or_empty_page(self) -> None:
+        skill, _ = self._make_skill()
+        skill._http.get.side_effect = [
+            feed_response([make_mock_post("1")], "repeat"),
+            feed_response([make_mock_post("2")], "repeat"),
+            feed_response([], "other"),
+        ]
+        self.assertEqual(len(skill._fetch_subreddit_posts("rust", 500)), 2)
+        self.assertEqual(skill._fetch_subreddit_posts("rust", 500), [])
+
+    def test_bad_page_keeps_previous_results_and_continues_to_next_subreddit(self) -> None:
+        skill, _ = self._make_skill()
+        skill._http.get.side_effect = [
+            feed_response([make_mock_post("first")], "more"),
+            httpx.Response(200, request=httpx.Request("GET", "https://example.com"), text="<html>"),
+            feed_response([{}, make_mock_post("second")]),
+        ]
+        self.assertEqual([lead.post_id for lead in skill.scan_once().leads_found], ["first", "second"])
+
+    # --- Lead fields ---
 
     def test_lead_has_correct_url_format(self) -> None:
         skill, _ = self._make_skill(score=75)
@@ -604,17 +677,19 @@ class TestRedditLeadHunterSkill(unittest.TestCase):
 
     def test_deleted_author_handled(self) -> None:
         skill, _ = self._make_skill(score=75)
-        post = make_mock_post()
-        post.author = None
-        self._inject_reddit_posts(skill, [[post], []])
+        missing = make_mock_post("missing")
+        del missing["author"]
+        deleted = make_mock_post("deleted")
+        deleted["author"] = None
+        self._inject_reddit_posts(skill, [[missing, deleted], []])
         result = skill.scan_once()
-        self.assertEqual(result.leads_found[0].author, "[deleted]")
+        self.assertEqual([lead.author for lead in result.leads_found], ["[deleted]", "[deleted]"])
 
     # --- Export ---
 
     def test_export_leads_json(self) -> None:
         skill, _ = self._make_skill()
-        with patch("praw.Reddit"):
+        with tempfile.TemporaryDirectory() as output_dir:
             leads = [
                 RedditLead(
                     post_id="p1", subreddit="LocalLLaMA", title="Test",
@@ -623,14 +698,12 @@ class TestRedditLeadHunterSkill(unittest.TestCase):
                     intent_score=75, score_reasoning="Relevant", reply_draft="Reply",
                 )
             ]
-            with tempfile.NamedTemporaryFile(suffix=".json", delete=False, mode="w") as f:
-                export_path = f.name
+            export_path = os.path.join(output_dir, "leads.json")
             skill.export_leads_json(leads, export_path)
             with open(export_path, encoding="utf-8") as f:
                 loaded = json.load(f)
             self.assertEqual(len(loaded), 1)
             self.assertEqual(loaded[0]["post_id"], "p1")
-            os.unlink(export_path)
 
     # --- Context Manager ---
 
@@ -641,7 +714,7 @@ class TestRedditLeadHunterSkill(unittest.TestCase):
             pass
         skill._llm.close.assert_called_once()
 
-    # --- Statistiken ---
+    # --- Statistics ---
 
     def test_scan_result_counts_are_accurate(self) -> None:
         config = make_config(min_intent_score=60)
@@ -666,7 +739,57 @@ class TestRedditLeadHunterSkill(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# Tests: Config-Validierung (Edge Cases)
+# Tests: Command-line runner
+# ---------------------------------------------------------------------------
+
+class TestRunner(unittest.TestCase):
+    def setUp(self) -> None:
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.output = Path(directory.name) / "leads.json"
+        self.args = [
+            "runner", "--subreddits", "rust", "--export", str(self.output),
+            "--seen-db", str(Path(directory.name) / "seen.json"),
+        ]
+
+    def _run(self, *args: str) -> None:
+        with (
+            patch("sys.argv", self.args + list(args)),
+            patch.object(runner, "configure_logging"),
+            patch("builtins.print"),
+            patch("httpx.Client") as client,
+            patch("reddit_lead_hunter.time.sleep", side_effect=KeyboardInterrupt),
+        ):
+            # Stop the daemon after one cycle. Both Reddit and the LLM run offline.
+            client.return_value.get.return_value = feed_response([make_mock_post("new")])
+            client.return_value.post.side_effect = [
+                MagicMock(**{"json.return_value": {"response": '{"score": 85}'}}),
+                MagicMock(**{"json.return_value": {"response": "A reply"}}),
+            ]
+            runner.main()
+
+    def test_once_writes_only_json_and_replaces_stale_results(self) -> None:
+        with patch.object(runner, "file_notification") as append:
+            self._run("--once")
+            self.assertEqual(json.loads(self.output.read_text())[0]["post_id"], "new")
+            self._run("--once")
+            self.assertEqual(json.loads(self.output.read_text()), [])
+            append.assert_not_called()
+
+    def test_daemon_appends_json_lines_despite_slack_error(self) -> None:
+        self.output.write_text('{"post_id":"old"}\n')
+        url = "https://example.com/webhook/secret"
+        response = httpx.Response(403, request=httpx.Request("POST", url))
+        with patch("httpx.post", return_value=response), self.assertLogs(runner.logger, "WARNING") as logs:
+            self._run("--slack-webhook", url)
+        self.assertIn("HTTP 403", logs.output[0])
+        self.assertNotIn(url, logs.output[0])
+        records = [json.loads(line) for line in self.output.read_text().splitlines()]
+        self.assertEqual([record["post_id"] for record in records], ["old", "new"])
+
+
+# ---------------------------------------------------------------------------
+# Tests: Configuration validation (edge cases)
 # ---------------------------------------------------------------------------
 
 class TestConfigEdgeCases(unittest.TestCase):
@@ -681,7 +804,7 @@ class TestConfigEdgeCases(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# Einstiegspunkt
+# Entry point
 # ---------------------------------------------------------------------------
 
 if __name__ == "__main__":

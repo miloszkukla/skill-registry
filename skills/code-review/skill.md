@@ -1,7 +1,29 @@
 ---
 name: code-review
-trigger_keywords: [Code Review, Review, Pull Request, PR, Diff, Code pruefen, Bugs finden, Security Check, Code-Qualitaet, Refactoring-Vorschlag]
-tools_required: [git_diff, git_log, read_file, analyze_code, run_python, find_in_files, write_file]
+description: Review code changes for bugs, security issues, performance, maintainability, and test coverage.
+trigger_keywords:
+- code review
+- review this code
+- review my code
+- review the code
+- pull request
+- git diff
+- review the diff
+- check code
+- find bugs
+- code quality
+- suggest refactoring
+- PR review
+- 'PR #'
+- review a diff
+- review this diff
+tools_required:
+- git_diff
+- git_log
+- read_file
+- analyze_code
+- edit_file
+- find_in_files
 category: development
 priority: 6
 success_count: 0
@@ -9,107 +31,103 @@ failure_count: 0
 total_uses: 0
 avg_score: 0.0
 last_used: null
-learned_from: [initial-setup]
+learned_from:
+- initial-setup
 agent: coder
 ---
 # Code Review
 
-## Wann anwenden
-Wenn der Benutzer Code ueberpruefen lassen moechte — einen Diff, eine Datei, einen PR,
-oder ein ganzes Verzeichnis.
-Typische Trigger: "Review diesen Code", "Pruefe den PR", "Finde Bugs in X",
-"Ist das sicher?", "Code-Qualitaet von X".
+## When to use
+Use this skill when the user asks for a review of a diff, a file, a pull request,
+or an entire directory. Typical requests include “Review this code,” “Check the pull request,”
+“Find bugs in X,” “Is this safe?” and “Assess the code quality of X.”
 
-## Voraussetzungen
-- Dateipfad(e) ODER Git-Branch/Commit-Range
-- Optional: Fokus (Bugs, Security, Performance, Style)
+## Prerequisites
+- One or more file paths, a Git branch, or a range of commits
+- An optional focus area such as bugs, security, performance, or style
 
-## Ablauf
+## Workflow
 
-### 1. Code sammeln
-- **Einzelne Datei**: `read_file` fuer den vollstaendigen Quellcode.
-- **Git Diff**: `git_diff` fuer Aenderungen seit letztem Commit oder zwischen Branches.
-- **Verzeichnis**: `find_in_files` um relevante Dateien zu identifizieren,
-  dann `read_file` fuer jede.
+### 1. Gather the code
+- **Single file** — Read the full source with `read_file`.
+- **Git diff** — Use `git_diff` to see changes since the last commit or between branches.
+- **Directory** — Identify relevant files with `find_in_files`, then use `read_file` on each one.
 
-### 2. Kontext verstehen
-- `git_log` fuer die letzten 5-10 Commits — was wurde geaendert und warum?
-- Projektstruktur erkennen: Sprache, Framework, Test-Pattern.
+### 2. Understand the context
+- Use `git_log` to review the last 5–10 commits. What changed and why?
+- Identify the project structure, language, framework, and testing patterns.
 
-### 3. Statische Analyse
-Mit `analyze_code` eine automatische Pruefung durchfuehren:
-- Syntax-Fehler
-- Unused Imports/Variables
-- Typ-Fehler (wenn Typ-System vorhanden)
+### 3. Run static analysis
+Use `analyze_code` to check for syntax errors, unused imports or variables,
+and type errors where the language supports type checking.
 
-### 4. Manuelle Review — 5 Dimensionen
-Jede Dimension bewerten (OK / Warnung / Kritisch):
+### 4. Review the code manually
+Rate each of the following five areas as OK, Warning, or Critical.
 
-#### Korrektheit
-- Logik-Fehler, Off-by-One, Null-Checks fehlend
-- Edge Cases nicht behandelt
-- Race Conditions bei async Code
+#### Correctness
+- Logic errors, off-by-one errors, and missing null checks
+- Unhandled edge cases
+- Race conditions in asynchronous code
 
-#### Sicherheit
-- SQL Injection, XSS, Command Injection
-- Hartcodierte Credentials oder Secrets
-- Unsichere Deserialisierung
-- Path Traversal
+#### Security
+- SQL injection, cross-site scripting (XSS), and command injection
+- Hardcoded credentials or secrets
+- Unsafe deserialization
+- Path traversal
 
 #### Performance
-- N+1 Queries, fehlende Indizes
-- Unnoetige Kopien grosser Datenstrukturen
-- Blockierende I/O in async Context
+- N+1 queries and missing indexes
+- Unnecessary copies of large data structures
+- Blocking I/O in asynchronous code
 
-#### Wartbarkeit
-- Funktionen > 50 Zeilen → Aufteilen vorschlagen
-- Verschachtelte if/else > 3 Ebenen → Early Return
-- Magische Zahlen → Konstanten
-- Fehlende Docstrings bei oeffentlichen APIs
+#### Maintainability
+- Suggest splitting functions longer than 50 lines.
+- Suggest early returns for `if/else` blocks nested more than three levels deep.
+- Suggest replacing magic numbers with named constants.
+- Flag missing docstrings in public APIs.
 
-#### Test-Abdeckung
-- Gibt es Tests fuer den geaenderten Code?
-- Sind Edge Cases getestet?
-- Sind Mocks sinnvoll oder testen sie nur sich selbst?
+#### Test coverage
+- Do the tests cover the changed code?
+- Are edge cases covered?
+- Do the mocks help test real behavior, or do they just test themselves?
 
-### 5. Review-Ergebnis formatieren
-Direkte Antwort im Chat:
+### 5. Format the review
+Reply directly in the chat using this format.
 
 ```
-## Code Review: {Datei/PR}
+## Code Review — {file or PR}
 
-### Zusammenfassung
-{1-2 Saetze Gesamteindruck}
+### Summary
+{Overall assessment in 1–2 sentences}
 
-### Kritisch (sofort fixen)
-- **[Zeile X]**: {Problem} → {Loesung}
+### Critical (fix immediately)
+- **[Line X]** {Problem} → {Suggested fix}
 
-### Wichtig (sollte gefixt werden)
-- **[Zeile Y]**: {Problem} → {Loesung}
+### Important (should fix)
+- **[Line Y]** {Problem} → {Suggested fix}
 
-### Vorschlaege (nice to have)
-- **[Zeile Z]**: {Verbesserung}
+### Suggestions (optional)
+- **[Line Z]** {Improvement}
 
-### Positiv
-- {Was gut gemacht wurde}
+### Strengths
+- {What the author did well}
 
-### Bewertung: {OK / Aenderungen noetig / Blockiert}
+### Verdict — {OK / Changes needed / Blocked}
 ```
 
-### 6. Optional: Fixes implementieren
-Wenn gewuenscht, die kritischen Fixes direkt umsetzen:
-- `run_python` fuer automatische Korrekturen
-- Tests ausfuehren um Regressionen zu pruefen
+### 6. Implement fixes if requested
+If the user requests changes, use `edit_file` to apply targeted fixes.
+Recheck the diff and run `analyze_code` on the changed files. Identify the
+regression tests that cover each fix and report whether they were run.
 
-## Bekannte Fallstricke
-- Nicht ueber-reviewen: Maximal 10-15 Findings. Mehr ist nicht hilfreich.
-- Style vs. Substanz: Style-Kommentare nur wenn sie Lesbarkeit stark beeinflussen.
-- False Positives: Analyse-Tools produzieren Rauschen. Nur berichten was wirklich relevant ist.
-- Kontext fehlt: Ohne Verstaendnis des Gesamtprojekts koennen Reviews daneben liegen.
-  Immer zuerst Kontext sammeln.
+## Common pitfalls
+- Limit the review to the 10–15 most relevant findings.
+- Comment on style only when it significantly affects readability.
+- Check automated findings for false positives and report only relevant issues.
+- Gather project context first to avoid drawing the wrong conclusions.
 
-## Qualitaetskriterien
-- Jedes Finding mit Zeilennummer und konkretem Fix-Vorschlag
-- Klare Priorisierung (Kritisch > Wichtig > Vorschlag)
-- Mindestens ein positives Feedback
-- Bewertung mit klarer Empfehlung
+## Quality criteria
+- Every finding includes a line number and a specific suggested fix.
+- Findings appear in order of importance, with critical issues first.
+- The review identifies at least one thing the author did well.
+- The verdict gives a clear recommendation.

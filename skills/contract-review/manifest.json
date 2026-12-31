@@ -1,0 +1,40 @@
+{
+  "name": "contract-review",
+  "version": "1.0.0",
+  "description": "Review contract terms, deadlines, obligations, and risks with references to the original clauses.",
+  "author_github": "Alex8791-cyber",
+  "category": "legal",
+  "tools_required": [
+    "media_extract_text",
+    "analyze_document",
+    "search_memory",
+    "vault_save"
+  ],
+  "trigger_keywords": [
+    "contract",
+    "terms and conditions",
+    "notice period",
+    "liability clause",
+    "non-disclosure",
+    "nondisclosure",
+    "an NDA",
+    "the NDA",
+    "NDA review",
+    "service level agreement",
+    "SLA review",
+    "service agreement",
+    "rental agreement",
+    "employment agreement",
+    "my NDA",
+    "our NDA",
+    "this NDA",
+    "an SLA",
+    "the SLA",
+    "my SLA",
+    "this SLA"
+  ],
+  "priority": 6,
+  "content_hash": "e1a1fc48ad613a60d308bb1eee8ae1693dc12434300456cc107c90a9468a072f",
+  "license": "Apache-2.0",
+  "min_jarvis_version": "0.60.0"
+}

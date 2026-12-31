@@ -1,17 +1,17 @@
 """
 Cognithor Skill: Reddit Lead Hunter
 ====================================
-Scannt Reddit 24/7 nach High-Intent-Posts für ein gegebenes Produkt/Service.
-Bewertet jeden Post 0–100 (Intent Score), verhindert Duplikate via KnowledgeVault,
-draftet kontextbewusste Antworten via LLM und pusht Leads an jeden Cognithor-Channel.
+Scans Reddit around the clock for posts that show interest in a product or service.
+Scores buying intent from 0 to 100, filters out duplicates using SeenPostStore,
+drafts replies with an LLM, and sends leads to any Cognithor channel.
 
-Abhängigkeiten:
-    pip install pydantic>=2.0 httpx>=0.27
+Dependencies:
+    pip install "pydantic>=2.0" "httpx>=0.27"
 
-Kein Reddit API-Key nötig! Nutzt Reddit's öffentlichen JSON-Feed.
+Uses Reddit's public JSON feed. No Reddit API key is required.
 
-Autor: Cognithor / Alexander Söllner
-Lizenz: Apache 2.0
+Author: Cognithor / Alexander Söllner
+License: Apache 2.0
 """
 
 from __future__ import annotations
@@ -32,49 +32,49 @@ logger = logging.getLogger("cognithor.skills.reddit_lead_hunter")
 
 
 # ---------------------------------------------------------------------------
-# Konfiguration
+# Configuration
 # ---------------------------------------------------------------------------
 
 class LeadHunterConfig(BaseModel):
-    """Vollständige Konfiguration für einen Reddit-Lead-Hunter-Run."""
+    """All settings for a Reddit Lead Hunter run."""
 
-    # Produkt / Ziel
-    product_name: str = Field(..., description="Name deines Produkts, z.B. 'Cognithor'")
+    # Product and target audience
+    product_name: str = Field(..., description="Your product name, e.g. 'Cognithor'")
     product_description: str = Field(
         ...,
-        description="Ein-Satz-Beschreibung für die KI-Scoring-Prompts",
+        description="One-sentence product description for the scoring prompts",
     )
     reply_tone: str = Field(
         default="helpful, direct, no sales pitch",
-        description="Ton-Anweisung für Reply-Drafts",
+        description="Tone to use for draft replies",
     )
 
-    # Reddit-Targeting
+    # Reddit targeting
     subreddits: list[str] = Field(
         default_factory=lambda: ["LocalLLaMA", "SaaS", "MachineLearning"],
-        description="Liste der Subreddits ohne 'r/'",
+        description="List of subreddits, with or without the 'r/' prefix",
     )
     posts_per_subreddit: int = Field(default=100, ge=10, le=500)
     min_intent_score: int = Field(
         default=60,
         ge=0,
         le=100,
-        description="Posts unter diesem Score werden verworfen",
+        description="Discard posts that score below this threshold",
     )
     scan_interval_seconds: int = Field(
         default=1800,
         ge=60,
-        description="Pause zwischen Scan-Zyklen (Default: 30 Min.)",
+        description="Time between scans in seconds (default: 30 minutes)",
     )
 
-    # LLM-Anbindung (Cognithor-intern oder direkt via HTTP)
-    llm_provider: str = Field(default="ollama", description="z.B. 'ollama', 'openai', 'anthropic'")
-    llm_model: str = Field(default="qwen2.5:27b", description="Modell-Name")
-    llm_base_url: str = Field(default="http://localhost:11434", description="API-Endpoint")
-    llm_api_key: str = Field(default="", description="API-Key (leer für lokale Modelle)")
+    # LLM connection (through Cognithor or directly over HTTP)
+    llm_provider: str = Field(default="ollama", description="LLM provider, e.g. 'ollama', 'openai', 'anthropic'")
+    llm_model: str = Field(default="qwen2.5:27b", description="Model name")
+    llm_base_url: str = Field(default="http://localhost:11434", description="API endpoint")
+    llm_api_key: str = Field(default="", description="API key (leave blank for local models)")
     llm_timeout_seconds: int = Field(default=60)
 
-    # User-Agent für Reddit JSON-Feed (kein API-Key nötig)
+    # User agent for Reddit's public JSON feed (no API key required)
     reddit_user_agent: str = Field(
         default="cognithor:reddit_lead_hunter:v1.0 (by u/cognithor-bot)"
     )
@@ -82,11 +82,11 @@ class LeadHunterConfig(BaseModel):
     @field_validator("subreddits")
     @classmethod
     def strip_r_prefix(cls, v: list[str]) -> list[str]:
-        return [s.lstrip("r/").strip() for s in v]
+        return [s.strip().removeprefix("r/").strip() for s in v]
 
     @classmethod
     def from_env(cls, **overrides: Any) -> "LeadHunterConfig":
-        """Lädt Konfiguration aus Umgebungsvariablen + optionalen Overrides."""
+        """Build a configuration with optional overrides."""
         return cls(**overrides)
 
     @classmethod
@@ -96,12 +96,12 @@ class LeadHunterConfig(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# Datenmodelle
+# Data models
 # ---------------------------------------------------------------------------
 
 @dataclass
 class RedditLead:
-    """Ein bewerteter Reddit-Post als potentieller Lead."""
+    """A Reddit post scored as a potential lead."""
 
     post_id: str
     subreddit: str
@@ -113,13 +113,13 @@ class RedditLead:
     upvotes: int
     num_comments: int
     intent_score: int                    # 0–100
-    score_reasoning: str                 # LLM-Begründung
-    reply_draft: str                     # Vorgeschlagene Antwort
+    score_reasoning: str                 # The LLM's explanation of the score
+    reply_draft: str                     # Suggested reply
     detected_at: str = field(
         default_factory=lambda: datetime.now(timezone.utc).isoformat()
     )
 
-    # Cognithor Audit-Felder
+    # Cognithor audit fields
     content_hash: str = field(default="")
 
     def __post_init__(self) -> None:
@@ -131,22 +131,22 @@ class RedditLead:
         return asdict(self)
 
     def to_notification_text(self) -> str:
-        """Formatierter Text für Slack/Mail/Telegram-Channels."""
+        """Format the lead for Slack, email, or Telegram."""
         stars = "★" * (self.intent_score // 20) + "☆" * (5 - self.intent_score // 20)
         return (
-            f"🎯 **Reddit Lead gefunden** [{stars} {self.intent_score}/100]\n"
+            f"🎯 **Reddit lead found** [{stars} {self.intent_score}/100]\n"
             f"📌 **r/{self.subreddit}** — {self.title}\n"
             f"🔗 {self.url}\n"
             f"👤 u/{self.author} · ⬆️ {self.upvotes} · 💬 {self.num_comments}\n\n"
-            f"**Begründung:** {self.score_reasoning}\n\n"
-            f"**Vorgeschlagene Antwort:**\n{self.reply_draft}\n"
+            f"**Reasoning:** {self.score_reasoning}\n\n"
+            f"**Suggested reply:**\n{self.reply_draft}\n"
             f"{'─' * 60}"
         )
 
 
 @dataclass
 class ScanResult:
-    """Ergebnis eines einzelnen Scan-Zyklus."""
+    """Results of a single scan."""
 
     started_at: str
     finished_at: str
@@ -155,6 +155,7 @@ class ScanResult:
     posts_skipped_duplicate: int
     posts_skipped_low_score: int
     leads_found: list[RedditLead]
+    posts_deferred: int = 0
 
     @property
     def lead_count(self) -> int:
@@ -162,21 +163,22 @@ class ScanResult:
 
     def summary(self) -> str:
         return (
-            f"Scan abgeschlossen: {self.posts_checked} Posts geprüft, "
-            f"{self.posts_skipped_duplicate} Duplikate, "
-            f"{self.posts_skipped_low_score} unter Score-Grenze, "
-            f"{self.lead_count} Leads gefunden."
+            f"Scan complete: {self.posts_checked} posts checked, "
+            f"{self.posts_skipped_duplicate} duplicates, "
+            f"{self.posts_skipped_low_score} below the score threshold, "
+            f"{self.posts_deferred} deferred, "
+            f"{self.lead_count} leads found."
         )
 
 
 # ---------------------------------------------------------------------------
-# Seen-Post-Store (ersetzt KnowledgeVault wenn nicht verfügbar)
+# Seen post store (fallback when KnowledgeVault is unavailable)
 # ---------------------------------------------------------------------------
 
 class SeenPostStore:
     """
-    Minimaler In-Memory + File-Backed Store für bereits gesehene Post-IDs.
-    In Cognithor: durch KnowledgeVault.mark_seen() / .already_seen() ersetzen.
+    Track previously seen post IDs in memory and on disk.
+    In Cognithor, use KnowledgeVault.mark_seen() and .already_seen() instead.
     """
 
     def __init__(self, persistence_path: str = ".cognithor_reddit_seen.json"):
@@ -197,7 +199,7 @@ class SeenPostStore:
             with open(self._path, "w", encoding="utf-8") as f:
                 json.dump(list(self._seen), f)
         except OSError as e:
-            logger.warning("SeenPostStore: Konnte nicht speichern: %s", e)
+            logger.warning("SeenPostStore: Failed to save post IDs: %s", e)
 
     def already_seen(self, post_id: str) -> bool:
         return post_id in self._seen
@@ -210,22 +212,22 @@ class SeenPostStore:
         return len(self._seen)
 
     def clear(self) -> None:
-        """Für Tests: Store leeren."""
+        """Clear the store for testing."""
         self._seen.clear()
         if os.path.exists(self._path):
             os.remove(self._path)
 
 
 # ---------------------------------------------------------------------------
-# LLM-Client (provider-agnostisch)
+# Provider-independent LLM client
 # ---------------------------------------------------------------------------
 
 class LLMClient:
     """
-    Schlanker HTTP-Client für LLM-Calls.
-    Unterstützt: Ollama, OpenAI-kompatible APIs, Anthropic.
+    Lightweight HTTP client for LLM requests.
+    Supports Ollama, OpenAI-compatible APIs, and Anthropic.
 
-    In Cognithor: durch den internen ProviderRouter ersetzen.
+    In Cognithor, use the internal ProviderRouter instead.
     """
 
     def __init__(self, config: LeadHunterConfig) -> None:
@@ -279,7 +281,7 @@ class LLMClient:
         return resp.json()["content"][0]["text"].strip()
 
     def complete(self, prompt: str) -> str:
-        """Sendet Prompt an konfigurierten LLM-Provider."""
+        """Send a prompt to the configured LLM provider."""
         provider = self.config.llm_provider.lower()
         try:
             if provider == "ollama":
@@ -289,9 +291,8 @@ class LLMClient:
             else:
                 # OpenAI, Groq, Together, LM Studio, etc.
                 return self._call_openai_compat(prompt)
-        except httpx.HTTPError as e:
-            logger.error("LLM-Call fehlgeschlagen: %s", e)
-            raise
+        except (ValueError, KeyError, IndexError, TypeError, AttributeError) as e:
+            raise ValueError(f"Invalid response from {provider}") from e
 
     def close(self) -> None:
         self._client.close()
@@ -304,55 +305,58 @@ class LLMClient:
 
 
 # ---------------------------------------------------------------------------
-# Scoring & Reply-Drafting
+# Scoring and drafting replies
 # ---------------------------------------------------------------------------
 
 SCORE_PROMPT_TEMPLATE = """
-Du bist ein Experte für B2B-Lead-Qualifizierung. Deine Aufgabe ist es, einen Reddit-Post zu bewerten.
+You are an expert in B2B lead qualification. Evaluate the following Reddit post.
 
-PRODUKT: {product_name}
-BESCHREIBUNG: {product_description}
+PRODUCT: {product_name}
+DESCRIPTION: {product_description}
 
-REDDIT-POST:
+REDDIT POST:
 Subreddit: r/{subreddit}
-Titel: {title}
+Title: {title}
 Text: {body}
 
-Bewerte den Kaufintent dieses Posts auf einer Skala von 0 bis 100:
-- 0–20: Kein Bezug zum Produkt
-- 21–40: Schwacher Bezug, kein konkretes Problem
-- 41–60: Relevantes Thema, aber kein klares Kaufsignal
-- 61–80: Klares Problem, das unser Produkt löst
-- 81–100: Aktive Suche nach genau dieser Lösung
+Rate the buying intent expressed in this post on a scale of 0 to 100:
+- 0–20: No connection to the product
+- 21–40: Weak connection, no specific problem
+- 41–60: Relevant topic, but no clear buying signal
+- 61–80: Clear problem that our product solves
+- 81–100: Actively looking for this exact solution
 
-Antworte NUR im folgenden JSON-Format, ohne Erklärungen außerhalb:
-{{"score": <int 0-100>, "reasoning": "<max. 1 Satz warum>"}}
+Return ONLY JSON in the following format, with no additional explanation:
+{{"score": <integer 0-100>, "reasoning": "<explain your score in one sentence or less>"}}
 """.strip()
 
 REPLY_PROMPT_TEMPLATE = """
-Du bist ein hilfreicher Experte, der auf Reddit antwortet.
+You are a helpful expert replying to a post on Reddit.
 
-PRODUKT: {product_name}
-DEIN TON: {reply_tone}
+PRODUCT: {product_name}
+DESCRIPTION: {product_description}
+YOUR TONE: {reply_tone}
 
-REDDIT-POST:
+REDDIT POST:
 Subreddit: r/{subreddit}
-Titel: {title}
+Title: {title}
 Text: {body}
 
-Schreibe eine kurze, hilfreiche Reddit-Antwort (max. 150 Wörter):
-- Erkenne das Problem des Users an
-- Erkläre kurz wie {product_name} helfen kann
-- Kein übertriebenes Verkaufsgespräch
-- Subreddit-typischer Ton (informal, direkt)
-- Füge am Ende den GitHub-Link ein: github.com/Alex8791-cyber/cognithor
+Write a short, helpful Reddit reply of up to 150 words:
+- Acknowledge the user's problem.
+- Briefly explain how {product_name} can help.
+- Avoid a hard sell.
+- Match the subreddit's informal, direct tone.
+- Base product claims on the description and do not invent links.
 
-Antworte NUR mit dem Antworttext, ohne Metakommentare.
+Return ONLY the reply, with no commentary.
 """.strip()
 
 
 class IntentScorer:
-    """Bewertet einen Reddit-Post auf Kaufintent via LLM."""
+    """Use an LLM to score buying intent in a Reddit post."""
+
+    FAILED = (0, "Scoring failed")
 
     def __init__(self, llm: LLMClient, config: LeadHunterConfig) -> None:
         self.llm = llm
@@ -360,8 +364,8 @@ class IntentScorer:
 
     def score(self, post: dict[str, Any]) -> tuple[int, str]:
         """
-        Gibt (score: int, reasoning: str) zurück.
-        Bei LLM-Fehler: (0, "Scoring fehlgeschlagen").
+        Return (score: int, reasoning: str).
+        If the LLM response cannot be parsed, return (0, "Scoring failed").
         """
         body = (post.get("selftext") or "")[:1000]
         prompt = SCORE_PROMPT_TEMPLATE.format(
@@ -373,22 +377,26 @@ class IntentScorer:
         )
         try:
             raw = self.llm.complete(prompt)
-            # JSON aus der Antwort extrahieren (robusteres Parsing)
+            # Extract the JSON object even if the response contains extra text.
             start = raw.find("{")
             end = raw.rfind("}") + 1
             if start == -1 or end == 0:
-                raise ValueError(f"Kein JSON in LLM-Antwort: {raw[:100]}")
+                raise ValueError("No JSON in LLM response")
             data = json.loads(raw[start:end])
-            score = max(0, min(100, int(data.get("score", 0))))
+            if isinstance(data["score"], bool):
+                raise ValueError("Expected a numeric score")
+            score = max(0, min(100, int(data["score"])))
             reasoning = str(data.get("reasoning", ""))
             return score, reasoning
-        except (json.JSONDecodeError, ValueError, KeyError) as e:
-            logger.warning("Scoring-Fehler für Post %s: %s", post.get("id", "?"), e)
-            return 0, "Scoring fehlgeschlagen"
+        except (httpx.HTTPError, ValueError, TypeError, KeyError, OverflowError) as e:
+            logger.warning("Error scoring post %s: %s", post.get("id", "?"), e)
+            return self.FAILED
 
 
 class ReplyDrafter:
-    """Entwirft eine kontextbewusste Reddit-Antwort via LLM."""
+    """Use an LLM to draft a reply tailored to a Reddit post."""
+
+    FAILED = "[Could not generate a draft reply]"
 
     def __init__(self, llm: LLMClient, config: LeadHunterConfig) -> None:
         self.llm = llm
@@ -398,30 +406,34 @@ class ReplyDrafter:
         body = (post.get("selftext") or "")[:1000]
         prompt = REPLY_PROMPT_TEMPLATE.format(
             product_name=self.config.product_name,
+            product_description=self.config.product_description,
             reply_tone=self.config.reply_tone,
             subreddit=post.get("subreddit", ""),
             title=post.get("title", ""),
             body=body,
         )
         try:
-            return self.llm.complete(prompt)
-        except httpx.HTTPError as e:
-            logger.warning("Reply-Drafting fehlgeschlagen: %s", e)
-            return "[Reply-Draft konnte nicht generiert werden]"
+            reply = self.llm.complete(prompt)
+            if not reply:
+                raise ValueError("Empty draft")
+            return reply
+        except (httpx.HTTPError, ValueError) as e:
+            logger.warning("Failed to draft reply: %s", e)
+            return self.FAILED
 
 
 # ---------------------------------------------------------------------------
-# Haupt-Skill-Klasse
+# Main skill class
 # ---------------------------------------------------------------------------
 
 class RedditLeadHunterSkill:
     """
     Cognithor Skill: Reddit Lead Hunter
 
-    Scannt konfigurierte Subreddits, bewertet Posts und liefert qualifizierte
-    Leads mit vorgenerierten Antwort-Drafts.
+    Scan the configured subreddits, score posts, and return qualified leads
+    with draft replies.
 
-    Beispiel:
+    Example:
         config = LeadHunterConfig(
             product_name="Cognithor",
             product_description="Open-source Agent Operating System",
@@ -453,89 +465,118 @@ class RedditLeadHunterSkill:
         )
 
     def _fetch_subreddit_posts(self, subreddit: str, limit: int = 100) -> list[dict[str, Any]]:
-        """Fetch posts from Reddit's public JSON feed (no API key needed)."""
+        """Page through Reddit's public feed and keep completed pages on error."""
         url = f"https://www.reddit.com/r/{subreddit}/new.json"
-        params = {"limit": min(limit, 100), "raw_json": 1}
-        try:
-            resp = self._http.get(url, params=params)
-            resp.raise_for_status()
-            data = resp.json()
-            children = data.get("data", {}).get("children", [])
-            posts = []
-            for child in children:
-                p = child.get("data", {})
+        posts: list[dict[str, Any]] = []
+        cursors: set[str] = set()
+        after = None
+        while len(posts) < limit:
+            page_size = min(limit - len(posts), 100)
+            params: dict[str, int | str] = {"limit": page_size, "raw_json": 1}
+            if after:
+                params["after"] = after
+                time.sleep(1.0)
+            try:
+                resp = self._http.get(url, params=params)
+                resp.raise_for_status()
+                data = resp.json()["data"]
+                children = data["children"]
+                if not isinstance(children, list):
+                    raise ValueError("Invalid Reddit listing")
+            except (httpx.HTTPError, ValueError, KeyError, TypeError) as e:
+                logger.error("Error fetching posts from r/%s: %s", subreddit, e)
+                break
+
+            previous_count = len(posts)
+            for child in children[:page_size]:
+                post = child.get("data") if isinstance(child, dict) else None
+                if not isinstance(post, dict):
+                    continue
+                if not isinstance(post.get("id"), str) or not post["id"]:
+                    continue
+                if not isinstance(post.get("title"), str):
+                    continue
                 posts.append({
-                    "id": p.get("id", ""),
-                    "title": p.get("title", ""),
-                    "selftext": p.get("selftext", ""),
-                    "subreddit": p.get("subreddit", subreddit),
-                    "permalink": p.get("permalink", ""),
-                    "author": p.get("author", "[deleted]"),
-                    "created_utc": p.get("created_utc", 0),
-                    "score": p.get("score", 0),
-                    "num_comments": p.get("num_comments", 0),
+                    "id": post["id"],
+                    "title": post["title"],
+                    "selftext": post["selftext"] if isinstance(post.get("selftext"), str) else "",
+                    "subreddit": post.get("subreddit", subreddit),
+                    "permalink": post.get("permalink", ""),
+                    "author": post.get("author") or "[deleted]",
+                    "created_utc": post.get("created_utc", 0),
+                    "score": post.get("score", 0),
+                    "num_comments": post.get("num_comments", 0),
                 })
-            return posts
-        except httpx.HTTPError as e:
-            logger.error("Fehler beim Abrufen von r/%s: %s", subreddit, e)
-            return []
+            if len(posts) == previous_count:
+                break
+            after = data.get("after")
+            if not isinstance(after, str) or not after or after in cursors:
+                break
+            cursors.add(after)
+        return posts
 
     def scan_once(self) -> ScanResult:
-        """Führt einen einzelnen Scan-Zyklus durch und gibt das Ergebnis zurück."""
+        """Run a single scan and return the results."""
         started_at = datetime.now(timezone.utc).isoformat()
         leads: list[RedditLead] = []
         posts_checked = 0
         skipped_duplicate = 0
         skipped_low_score = 0
+        deferred = 0
 
         logger.info(
-            "Scan startet: %d Subreddits, min_score=%d",
+            "Starting scan: %d subreddits, min_score=%d",
             len(self.config.subreddits),
             self.config.min_intent_score,
         )
 
-        for sub_name in self.config.subreddits:
-            posts = self._fetch_subreddit_posts(sub_name, self.config.posts_per_subreddit)
-
-            # Rate-limit: 1s pause between subreddits (Reddit public API limit)
-            if posts:
+        for index, sub_name in enumerate(self.config.subreddits):
+            if index:
                 time.sleep(1.0)
+            posts = self._fetch_subreddit_posts(sub_name, self.config.posts_per_subreddit)
 
             for post in posts:
                 posts_checked += 1
                 post_id = post.get("id", "")
 
-                # 1. Duplikat-Check
+                # 1. Check for duplicates.
                 if self.seen_store.already_seen(post_id):
                     skipped_duplicate += 1
                     continue
 
-                # 2. Schnell-Filter: Posts ohne Text oder mit sehr wenig Inhalt
+                # 2. Skip posts with missing or very short titles.
                 if len(post.get("title", "")) < 15:
                     self.seen_store.mark_seen(post_id)
                     skipped_low_score += 1
                     continue
 
-                # 3. Intent-Scoring
-                score, reasoning = self._scorer.score(post)
-                self.seen_store.mark_seen(post_id)
+                # 3. Leave unsuccessful LLM requests eligible for the next scan.
+                assessment = self._scorer.score(post)
+                if assessment == IntentScorer.FAILED:
+                    deferred += 1
+                    continue
+                score, reasoning = assessment
 
                 if score < self.config.min_intent_score:
+                    self.seen_store.mark_seen(post_id)
                     skipped_low_score += 1
-                    logger.debug("Post %s Score=%d (unter Grenze) — übersprungen", post_id, score)
+                    logger.debug("Skipping post %s: score %d is below the threshold", post_id, score)
                     continue
 
-                # 4. Reply-Draft
+                # 4. Draft a reply.
                 reply_draft = self._drafter.draft(post)
+                if reply_draft == ReplyDrafter.FAILED:
+                    deferred += 1
+                    continue
 
-                # 5. Lead erstellen
+                # 5. Create the lead.
                 lead = RedditLead(
                     post_id=post_id,
                     subreddit=sub_name,
                     title=post.get("title", ""),
                     body=(post.get("selftext") or "")[:500],
                     url=f"https://reddit.com{post.get('permalink', '')}",
-                    author=post.get("author", "[deleted]"),
+                    author=post.get("author") or "[deleted]",
                     created_utc=post.get("created_utc", 0),
                     upvotes=post.get("score", 0),
                     num_comments=post.get("num_comments", 0),
@@ -544,18 +585,19 @@ class RedditLeadHunterSkill:
                     reply_draft=reply_draft,
                 )
                 leads.append(lead)
+                self.seen_store.mark_seen(post_id)
 
                 logger.info(
-                    "Lead gefunden: r/%s | Score=%d | %s",
+                    "Lead found: r/%s | Score=%d | %s",
                     sub_name, score, post.get("title", "")[:60],
                 )
 
-                # 6. Notification-Callback (Cognithor-Channel)
+                # 6. Notify the Cognithor channel via the callback.
                 if self.notification_callback:
                     try:
                         self.notification_callback(lead)
                     except Exception as e:
-                        logger.warning("Notification-Callback fehlgeschlagen: %s", e)
+                        logger.warning("Notification callback failed: %s", e)
 
         finished_at = datetime.now(timezone.utc).isoformat()
         result = ScanResult(
@@ -566,18 +608,19 @@ class RedditLeadHunterSkill:
             posts_skipped_duplicate=skipped_duplicate,
             posts_skipped_low_score=skipped_low_score,
             leads_found=leads,
+            posts_deferred=deferred,
         )
         logger.info(result.summary())
         return result
 
     def run_continuous(self, max_cycles: int = 0) -> None:
         """
-        Führt Scan-Zyklen in Endlosschleife durch.
-        max_cycles=0 → läuft bis KeyboardInterrupt.
+        Run scans in a loop.
+        Set max_cycles=0 to continue until a KeyboardInterrupt.
         """
         cycle = 0
         logger.info(
-            "Reddit Lead Hunter gestartet. Interval: %ds | Strg+C zum Stoppen",
+            "Reddit Lead Hunter started. Interval: %ds | Press Ctrl+C to stop",
             self.config.scan_interval_seconds,
         )
         try:
@@ -587,17 +630,17 @@ class RedditLeadHunterSkill:
                 if max_cycles and cycle >= max_cycles:
                     break
                 logger.info(
-                    "Nächster Scan in %ds...", self.config.scan_interval_seconds
+                    "Next scan in %ds...", self.config.scan_interval_seconds
                 )
                 time.sleep(self.config.scan_interval_seconds)
         except KeyboardInterrupt:
-            logger.info("Reddit Lead Hunter gestoppt.")
+            logger.info("Reddit Lead Hunter stopped.")
 
     def export_leads_json(self, leads: list[RedditLead], path: str) -> None:
-        """Exportiert Lead-Liste als JSON-Datei."""
+        """Export the list of leads to a JSON file."""
         with open(path, "w", encoding="utf-8") as f:
             json.dump([lead.to_dict() for lead in leads], f, indent=2, ensure_ascii=False)
-        logger.info("%d Leads exportiert nach %s", len(leads), path)
+        logger.info("Exported %d leads to %s", len(leads), path)
 
     def close(self) -> None:
         self._llm.close()

@@ -1,22 +1,23 @@
 ---
 name: marketplace-monitor
-description: Überwacht Online-Marktplätze auf Angebote für bestimmte Produkte. Analysiert Preise, erkennt Fakes, und benachrichtigt bei guten Deals.
-category: productivity
+description: Compare listings and prices, flag suspicious offers, and schedule price checks on request.
 trigger_keywords:
-  - marketplace
-  - marktplatz
-  - deal
-  - angebot
-  - preis überwachen
-  - price monitor
-  - günstig
-  - cheap
+- marketplace
+- price monitor
+- track prices
+- price alert
+- compare prices
+- best deals
+- monitor eBay
+- watch eBay
+- Kleinanzeigen
+- track the price
 tools_required:
-  - web_search
-  - search_and_read
-  - deep_research
-  - set_reminder
-  - save_to_memory
+- web_search
+- search_and_read
+- set_reminder
+- save_to_memory
+category: productivity
 priority: 5
 success_count: 0
 failure_count: 0
@@ -24,51 +25,52 @@ total_uses: 0
 avg_score: 0.0
 last_used: null
 ---
-
 # Marketplace Monitor
 
-## Aufgabe
-Überwache Online-Marktplätze für ein bestimmtes Produkt und berichte über Preise, Verfügbarkeit und verdächtige Angebote.
+## Task
+Monitor online marketplaces for a specific product. Report prices, availability, and suspicious listings.
 
-## Ablauf
+## Workflow
 
-### 1. Produkt und Marktplätze identifizieren
-- Frage den User nach dem Produkt (z.B. "RTX 5090", "iPhone 16 Pro")
-- Identifiziere relevante Marktplätze: eBay, Facebook Marketplace, Kleinanzeigen, Amazon
-- Bestimme den aktuellen Marktpreis via web_search
+### 1. Identify the product and marketplaces
+- Ask the user which product to track, such as an RTX 5090 or an iPhone 16 Pro.
+- Identify relevant marketplaces, such as eBay, Facebook Marketplace, Kleinanzeigen, and Amazon.
+- Find the current market price with `web_search`.
 
-### 2. Recherche durchführen
-- Suche auf jedem Marktplatz mit search_and_read
-- Sammle: Preis, Zustand, Verkäufer, Standort, Beschreibung
-- Nutze deep_research für Preisvergleich und Marktanalyse
+### 2. Research listings
+- Use `search_and_read` with the product name and each marketplace's name.
+- Record the price, condition, seller, location, and description of each listing.
+- Compare prices for items in similar condition across marketplaces and against the current market price.
 
-### 3. Fake-Erkennung
-- Warnsignale: Preis >30% unter Marktpreis, neuer Verkäufer, keine Bewertungen
-- Warnsignale: Stockfotos statt echte Bilder, unklare Beschreibung
-- Warnsignale: "Nur Überweisung", keine Rückgabe, Druck auf schnellen Kauf
+### 3. Look for signs of fraudulent listings
+- The price is more than 30% below market value, the seller is new, or the seller has no reviews.
+- The listing uses stock photos in place of photos of the item, or the description is vague.
+- The seller insists on a bank transfer, refuses returns, or pressures the buyer to act quickly.
 
-### 4. Bericht erstellen
-Formatiere als übersichtliche Tabelle:
-| Plattform | Preis | Zustand | Verkäufer | Bewertung | Risiko |
-|-----------|-------|---------|-----------|-----------|--------|
+### 4. Prepare the report
+Organize the results in a table.
 
-### 5. Wiederkehrend einrichten
-- Richte set_reminder ein für tägliche/wöchentliche Überprüfung
-- Speichere bisherige Preise in save_to_memory für Preisverlauf
+| Platform | Price | Condition | Seller | Rating | Risk |
+|----------|-------|-----------|--------|--------|------|
 
-## Bekannte Fallstricke
-- Marketplace-Seiten blockieren oft Scraping — verwende search_and_read mit verschiedenen Suchbegriffen
-- Preise schwanken stark je nach Tageszeit und Wochentag
-- Nicht alle Angebote sind öffentlich sichtbar (Facebook Login-Wall)
-- Währungsunterschiede bei internationalen Angeboten beachten
+### 5. Arrange follow-up checks (optional)
+- For a one-time comparison, provide the report without setting a reminder.
+- Only if the user requests recurring checks, use `set_reminder` at the agreed time with `repeat="daily"` or `repeat="weekly"`. Include the product and marketplaces in the reminder. Explain that it prompts the user to run a new check.
+- Only if the user requests a price history, use `save_to_memory` to record the date, product, marketplace, price, and currency.
 
-## Qualitätskriterien
-- Mindestens 3 Marktplätze durchsucht
-- Marktpreis als Referenz ermittelt
-- Jedes Angebot mit Risikobewertung versehen
-- Ergebnisse als strukturierte Tabelle formatiert
+## Common pitfalls
+- Many marketplaces block scraping. Try different keywords with `search_and_read`.
+- Prices can vary considerably by time of day and day of the week.
+- Some listings require a login, particularly on Facebook.
+- Account for currency differences when comparing international listings.
 
-## Beispiel-Aufruf
-"Überwache Facebook Marketplace nach günstigen RTX 5090 Grafikkarten"
-"Monitor eBay for cheap iPhone 16 Pro deals"
-"Finde die besten Angebote für eine PS5 Pro auf Kleinanzeigen"
+## Quality criteria
+- The report covers at least three marketplaces unless the user specifies a narrower scope.
+- The report includes a reference market price.
+- Each listing has a risk assessment.
+- The results appear in a structured table.
+
+## Example requests
+- “Watch Facebook Marketplace for low-priced RTX 5090 graphics cards.”
+- “Monitor eBay for cheap iPhone 16 Pro deals.”
+- “Find the best deals on a PS5 Pro on Kleinanzeigen.”

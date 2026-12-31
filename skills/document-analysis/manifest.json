@@ -1,0 +1,41 @@
+{
+  "name": "document-analysis",
+  "version": "1.0.0",
+  "description": "Extract text and summarize key findings, risks, and action items from an existing document.",
+  "author_github": "Alex8791-cyber",
+  "category": "analysis",
+  "tools_required": [
+    "media_extract_text",
+    "analyze_document",
+    "vault_save"
+  ],
+  "trigger_keywords": [
+    "document analysis",
+    "analyze this document",
+    "analyze a document",
+    "review this document",
+    "summarize this document",
+    "summarize the document",
+    "summarize a PDF",
+    "summarize this PDF",
+    "summarize the PDF",
+    "what's in the PDF",
+    "analyze this PDF",
+    "analyze a PDF",
+    "evaluate the quote",
+    "review the report",
+    "DOCX",
+    "summary of the report",
+    "summary of this document",
+    "summary of the PDF",
+    "summary of this PDF",
+    "summarize the report",
+    "analyze the document",
+    "analyze the PDF",
+    "analysis of a document"
+  ],
+  "priority": 5,
+  "content_hash": "005a52e54930c5ae0dca0c132650b7adbeca749b37761ce401b7cf489cff926e",
+  "license": "Apache-2.0",
+  "min_jarvis_version": "0.60.0"
+}

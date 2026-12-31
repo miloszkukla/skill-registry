@@ -1,0 +1,41 @@
+{
+  "name": "contact-research",
+  "version": "1.0.0",
+  "description": "Research a person or company using public sources and prepare a contact profile.",
+  "author_github": "Alex8791-cyber",
+  "category": "research",
+  "tools_required": [
+    "search_memory",
+    "web_search",
+    "add_entity",
+    "write_file"
+  ],
+  "trigger_keywords": [
+    "contact research",
+    "contact profile",
+    "research a person",
+    "company research",
+    "research a company",
+    "look up a contact",
+    "background on",
+    "meeting participant",
+    "company profile",
+    "person's background",
+    "research a contact",
+    "research this contact",
+    "research the company",
+    "research the person",
+    "contact details",
+    "contact's background",
+    "contact at",
+    "look up a company",
+    "look up a person",
+    "company background",
+    "this contact",
+    "my contact"
+  ],
+  "priority": 5,
+  "content_hash": "81a80a71067a9919153766cd82d27388b4a7f481aecfcedd24b351c17ff417da",
+  "license": "Apache-2.0",
+  "min_jarvis_version": "0.60.0"
+}

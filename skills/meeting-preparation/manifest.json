@@ -1,0 +1,31 @@
+{
+  "name": "meeting-preparation",
+  "version": "1.0.0",
+  "description": "Prepare an agenda, research the participants, and suggest questions for an upcoming meeting.",
+  "author_github": "Alex8791-cyber",
+  "category": "productivity",
+  "tools_required": [
+    "search_memory",
+    "web_search",
+    "write_file"
+  ],
+  "trigger_keywords": [
+    "prepare for my meeting",
+    "prepare for a meeting",
+    "prepare for the meeting",
+    "meeting preparation",
+    "prepare the meeting",
+    "prepare a meeting",
+    "meeting brief",
+    "meeting prep",
+    "agenda",
+    "prepare for my conversation",
+    "before my appointment",
+    "upcoming meeting",
+    "help me prepare for a meeting"
+  ],
+  "priority": 5,
+  "content_hash": "aac1a04eaf4d9fd094d658ef8acc3f8f73b3e03f3ef0e8914c43d3be9754ac58",
+  "license": "Apache-2.0",
+  "min_jarvis_version": "0.60.0"
+}

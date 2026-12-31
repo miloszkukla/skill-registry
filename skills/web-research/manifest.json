@@ -1,0 +1,32 @@
+{
+  "name": "web-research",
+  "version": "1.0.0",
+  "description": "Research a topic on the web and save a concise summary with sources and links.",
+  "author_github": "Alex8791-cyber",
+  "category": "research",
+  "tools_required": [
+    "web_search",
+    "write_file"
+  ],
+  "trigger_keywords": [
+    "research a topic",
+    "research topic",
+    "web research",
+    "find information about",
+    "look up information",
+    "search the web",
+    "web search",
+    "internet research",
+    "research online",
+    "write a summary of",
+    "online sources",
+    "research on",
+    "find sources",
+    "research about",
+    "information online"
+  ],
+  "priority": 5,
+  "content_hash": "7a90cc7078bd7d6997b0c00509d4a625c9b8baa3e9366582f157c6c6a033cf67",
+  "license": "Apache-2.0",
+  "min_jarvis_version": "0.60.0"
+}

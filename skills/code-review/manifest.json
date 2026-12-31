@@ -1,7 +1,7 @@
 {
   "name": "code-review",
   "version": "1.0.0",
-  "description": "Code Review",
+  "description": "Review code changes for bugs, security issues, performance, maintainability, and test coverage.",
   "author_github": "Alex8791-cyber",
   "category": "development",
   "tools_required": [
@@ -9,22 +9,28 @@
     "git_log",
     "read_file",
     "analyze_code",
-    "run_python",
-    "find_in_files",
-    "write_file"
+    "edit_file",
+    "find_in_files"
   ],
   "trigger_keywords": [
-    "Code Review",
-    "Review",
-    "Pull Request",
-    "PR",
-    "Diff",
-    "Code pruefen",
-    "Bugs finden",
-    "Security Check",
-    "Code-Qualitaet",
-    "Refactoring-Vorschlag"
+    "code review",
+    "review this code",
+    "review my code",
+    "review the code",
+    "pull request",
+    "git diff",
+    "review the diff",
+    "check code",
+    "find bugs",
+    "code quality",
+    "suggest refactoring",
+    "PR review",
+    "PR #",
+    "review a diff",
+    "review this diff"
   ],
   "priority": 6,
-  "content_hash": "215c528c6ee08cfd3287b1eba2d40b9e9fb6f5d7e3877586dc8df592e8bc9e41"
+  "content_hash": "6d449d68943628b46524360272f87499e9693fbdf848a424031459b5d2eb82b1",
+  "license": "Apache-2.0",
+  "min_jarvis_version": "0.60.0"
 }

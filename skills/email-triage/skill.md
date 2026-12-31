@@ -1,7 +1,23 @@
 ---
 name: email-triage
-trigger_keywords: [Email, E-Mail, Postfach, sortieren, triage, Eingang, Inbox]
-tools_required: [read_file, write_file]
+description: Sort a local mailbox by priority and produce a report of important messages and next steps.
+trigger_keywords:
+- email triage
+- e-mail triage
+- sort my email
+- sort emails
+- triage my email
+- mailbox
+- inbox
+- incoming mail
+- prioritize email
+- prioritize my email
+- summarize my email
+- categorize email
+tools_required:
+- read_file
+- list_directory
+- write_file
 category: productivity
 priority: 5
 success_count: 0
@@ -9,31 +25,42 @@ failure_count: 0
 total_uses: 0
 avg_score: 0.0
 last_used: null
-learned_from: [initial-setup]
+learned_from:
+- initial-setup
 ---
-# E‑Mail‑Triage
+# Email Triage
 
-## Wann anwenden
-Wenn der Benutzer sein lokales E‑Mail‑Postfach schnell sortieren oder priorisieren möchte.
-Typische Trigger: „Sortiere meine E‑Mails“, „E‑Mail‑Triage durchführen“, „Posteingang aufräumen“.
+## When to use
+Use this skill when the user wants to quickly sort or prioritize messages
+in a local mailbox.
 
-## Voraussetzungen
-- Lokale Datei oder Verzeichnis mit den E‑Mail‑Dateien (z. B. mbox, EML)
-- Kategorien (z. B. Wichtig, Normal, Spam). Falls nicht angegeben, Standardkategorien verwenden.
+Typical requests include "Sort my emails", "Triage my email", and
+"Clean up my inbox".
 
-## Ablauf
-1. **Pfad abfragen** — Den Benutzer nach dem Speicherort seiner E‑Mails fragen, falls nicht bekannt.
-2. **E‑Mails einlesen** — Das Tool `read_file` nutzen, um die E‑Mails einzulesen. Bei Verzeichnissen rekursiv alle Dateien einlesen.
-3. **Kategorisieren** — Jede E‑Mail analysieren (Absender, Betreff, Keywords). Kategorien zuweisen (z. B. „Wichtig“ bei bekannten Absendern oder dringenden Begriffen; „Spam“ bei unerwünschten Absendern).
-4. **Zusammenfassung erstellen** — Anzahl der E‑Mails pro Kategorie und eine Liste der wichtigsten Betreffzeilen.
-5. **Ergebnis speichern** — Bericht als Datei in `~/.jarvis/workspace/email-triage-{datum}.md` speichern. Tool: `write_file`.
+## Prerequisites
+- A local file or directory containing email messages (e.g., mbox or EML)
+- Categories such as Important, Normal, and Spam. Use the defaults if the
+  user hasn't specified any.
 
-## Bekannte Fallstricke
-- Datenschutz: Keine vertraulichen Inhalte in Logs speichern.
-- E‑Mail‑Formate können variieren; Parsing‑Fehler abfangen.
-- Kategorien vorab mit dem Benutzer abstimmen.
+## Workflow
+1. **Get the path** — If the location is unknown, ask the user where their
+   email is stored.
+2. **Read the messages** — Use `read_file` to read the email. For directories,
+   use `list_directory` to find message files, including those in subdirectories.
+3. **Categorize each message** — Check the sender, subject, and keywords.
+   For example, mark messages from known senders or those with urgent
+   wording as "Important" and messages from unwanted senders as "Spam".
+4. **Summarize the results** — Count the messages in each category and list
+   the most important subject lines.
+5. **Save the report** — Use `write_file` to save the report at
+   `~/.cognithor/workspace/email-triage-{date}.md`.
 
-## Qualitätskriterien
-- Alle E‑Mails erfasst und richtig kategorisiert
-- Bericht mit Kategorien, wichtigsten E‑Mails und nächsten Schritten
-- Datei im Workspace gespeichert
+## Common pitfalls
+- Keep confidential content out of logs.
+- Handle parsing errors caused by differences in email formats.
+- Agree on the categories with the user in advance.
+
+## Quality criteria
+- All messages are accounted for and correctly categorized.
+- The report includes the categories, the most important messages, and next steps.
+- The file is saved in the workspace.

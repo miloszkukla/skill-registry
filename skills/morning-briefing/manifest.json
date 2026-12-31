@@ -1,0 +1,30 @@
+{
+  "name": "morning-briefing",
+  "version": "1.0.0",
+  "description": "Start the day with a recap of yesterday, pending tasks, and a prioritized plan for today.",
+  "author_github": "Alex8791-cyber",
+  "category": "productivity",
+  "tools_required": [
+    "get_recent_episodes",
+    "search_memory",
+    "list_directory"
+  ],
+  "trigger_keywords": [
+    "morning briefing",
+    "morning update",
+    "daily plan",
+    "schedule today",
+    "plan my day",
+    "what happened yesterday",
+    "what's coming up today",
+    "start my day",
+    "today's briefing",
+    "morning summary",
+    "overview of my day",
+    "morning rundown"
+  ],
+  "priority": 4,
+  "content_hash": "1d53a1ac16e8dcccdcc6696dba503799de88fabec1f47c842af067b4aa22ab90",
+  "license": "Apache-2.0",
+  "min_jarvis_version": "0.60.0"
+}

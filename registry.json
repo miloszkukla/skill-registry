@@ -3,204 +3,311 @@
     {
       "name": "arc-agi3-benchmark",
       "version": "1.0.0",
-      "description": "ARC-AGI-3 Interactive Reasoning Benchmark Agent",
+      "description": "Play ARC-AGI-3 games, check session status, and replay benchmark runs.",
       "author_github": "Alex8791-cyber",
       "license": "Apache-2.0",
       "category": "research",
-      "content_hash": "762bcb96bc5eec365befc8b065e107325776c00853e2510a1d847b24c9fff434",
-      "min_jarvis_version": "0.67.0"
+      "content_hash": "03a59c6cc55a77ed8d114bd705084e351924b1676b862fd7d45ac10e0d886fd8",
+      "min_jarvis_version": "0.67.0",
+      "tools_required": [
+        "arc_play",
+        "arc_status",
+        "arc_replay"
+      ]
     },
     {
       "name": "code-review",
       "version": "1.0.0",
-      "description": "Code Review",
+      "description": "Review code changes for bugs, security issues, performance, maintainability, and test coverage.",
       "author_github": "Alex8791-cyber",
       "license": "Apache-2.0",
       "category": "development",
-      "content_hash": "c288cb5c1129d47604921d95fa56021128087ac748a3ea84bb0fb8f013e7219f",
-      "min_jarvis_version": "0.60.0"
+      "content_hash": "6d449d68943628b46524360272f87499e9693fbdf848a424031459b5d2eb82b1",
+      "min_jarvis_version": "0.60.0",
+      "tools_required": [
+        "git_diff",
+        "git_log",
+        "read_file",
+        "analyze_code",
+        "edit_file",
+        "find_in_files"
+      ]
     },
     {
-      "name": "dokument-analyse",
+      "name": "document-analysis",
       "version": "1.0.0",
-      "description": "Dokument Analyse",
+      "description": "Extract text and summarize key findings, risks, and action items from an existing document.",
       "author_github": "Alex8791-cyber",
       "license": "Apache-2.0",
       "category": "analysis",
-      "content_hash": "2e005793a279028dbd4398cf9543816778de0779385bb062d9b19c3411ebfe33",
-      "min_jarvis_version": "0.60.0"
+      "content_hash": "005a52e54930c5ae0dca0c132650b7adbeca749b37761ce401b7cf489cff926e",
+      "min_jarvis_version": "0.60.0",
+      "tools_required": [
+        "media_extract_text",
+        "analyze_document",
+        "vault_save"
+      ]
     },
     {
       "name": "email-triage",
       "version": "1.0.0",
-      "description": "Email Triage",
+      "description": "Sort a local mailbox by priority and produce a report of important messages and next steps.",
       "author_github": "Alex8791-cyber",
       "license": "Apache-2.0",
       "category": "productivity",
-      "content_hash": "77f5dbc2361580dfc22b58089d51fac67a8427b48c3d97946110a759dd7b1e15",
-      "min_jarvis_version": "0.60.0"
+      "content_hash": "242966cb3b1a8e110f3ccc4fbe251ff21062e35975183c1b894122c20f72f7f9",
+      "min_jarvis_version": "0.60.0",
+      "tools_required": [
+        "read_file",
+        "list_directory",
+        "write_file"
+      ]
     },
     {
-      "name": "kontakt-recherche",
+      "name": "contact-research",
       "version": "1.0.0",
-      "description": "Kontakt Recherche",
+      "description": "Research a person or company using public sources and prepare a contact profile.",
       "author_github": "Alex8791-cyber",
       "license": "Apache-2.0",
       "category": "research",
-      "content_hash": "44f618139056ce181db1980ad51bd599f0db3576a57d0bf1fda99b1bd61373e2",
-      "min_jarvis_version": "0.60.0"
+      "content_hash": "81a80a71067a9919153766cd82d27388b4a7f481aecfcedd24b351c17ff417da",
+      "min_jarvis_version": "0.60.0",
+      "tools_required": [
+        "search_memory",
+        "web_search",
+        "add_entity",
+        "write_file"
+      ]
     },
     {
       "name": "markdown-to-pdf",
       "version": "1.0.0",
-      "description": "Convert Markdown text to high-quality PDF via Typst",
+      "description": "Turn Markdown headings, lists, and tables into a readable PDF with a title and paragraphs.",
       "author_github": "Alex8791-cyber",
       "license": "Apache-2.0",
       "category": "productivity",
-      "content_hash": "c183de29808ca2a5cdd636486b1ca1386ed0b05b9fb61e4728f98f28395db886",
-      "min_jarvis_version": "0.68.0"
+      "content_hash": "448360c78526a98e5bc5e5cc0422a9de2099f2b20bbb26155da394fc4b42bedb",
+      "min_jarvis_version": "0.68.0",
+      "tools_required": [
+        "document_export"
+      ]
     },
     {
       "name": "marketplace-monitor",
       "version": "1.0.0",
-      "description": "Marketplace Monitor",
+      "description": "Compare listings and prices, flag suspicious offers, and schedule price checks on request.",
       "author_github": "Alex8791-cyber",
       "license": "Apache-2.0",
       "category": "productivity",
-      "content_hash": "b009cff6a0663c85d19bd565f7fc81c621ae929cbfe0f70b63697b130048ee86",
-      "min_jarvis_version": "0.60.0"
+      "content_hash": "1961159cc4784f3904853d0e98144ffd545408619b988438b41e12e0bb8898ce",
+      "min_jarvis_version": "0.60.0",
+      "tools_required": [
+        "web_search",
+        "search_and_read",
+        "set_reminder",
+        "save_to_memory"
+      ]
     },
     {
       "name": "math-renderer",
       "version": "1.0.0",
-      "description": "Renders mathematical formulas and equations to PDF via Typst",
+      "description": "Prepare equations as editable Typst source and provide a PDF version.",
       "author_github": "Alex8791-cyber",
       "license": "Apache-2.0",
       "category": "productivity",
-      "content_hash": "af09e2e6984572ce1602f0130c47268bb36ae4f30f284497fe623cd36e48d13e",
-      "min_jarvis_version": "0.68.0"
+      "content_hash": "17956f0ad395530d711065a7f83d0e49a02b5d0f2aeeb17a3cbdda22092cbca8",
+      "min_jarvis_version": "0.68.0",
+      "tools_required": [
+        "write_file",
+        "document_export"
+      ]
     },
     {
-      "name": "meeting-protokoll",
+      "name": "meeting-minutes",
       "version": "1.0.0",
-      "description": "Meeting Protokoll",
+      "description": "Turn recordings or notes into meeting minutes, decisions, action items, and optional follow-up drafts.",
       "author_github": "Alex8791-cyber",
       "license": "Apache-2.0",
       "category": "productivity",
-      "content_hash": "c9fad9494973c1b72959dc4b2b3d01fcc8d8eacc520265c1f2090fccb2d87a85",
-      "min_jarvis_version": "0.60.0"
+      "content_hash": "b87a1718261b955e14a8cb22e619c2ae136b6b9fc6713ba628a5357fad1d7149",
+      "min_jarvis_version": "0.60.0",
+      "tools_required": [
+        "media_transcribe_audio",
+        "media_extract_text",
+        "write_file",
+        "search_memory",
+        "vault_save"
+      ]
     },
     {
-      "name": "meeting-vorbereitung",
+      "name": "meeting-preparation",
       "version": "1.0.0",
-      "description": "Meeting Vorbereitung",
+      "description": "Prepare an agenda, research the participants, and suggest questions for an upcoming meeting.",
       "author_github": "Alex8791-cyber",
       "license": "Apache-2.0",
       "category": "productivity",
-      "content_hash": "20c65e8eb82b7d599611f0c507cccc4063a10bb20cc3a938a99a8085e742559c",
-      "min_jarvis_version": "0.60.0"
+      "content_hash": "aac1a04eaf4d9fd094d658ef8acc3f8f73b3e03f3ef0e8914c43d3be9754ac58",
+      "min_jarvis_version": "0.60.0",
+      "tools_required": [
+        "search_memory",
+        "web_search",
+        "write_file"
+      ]
     },
     {
-      "name": "morgen-briefing",
+      "name": "morning-briefing",
       "version": "1.0.0",
-      "description": "Morgen Briefing",
+      "description": "Start the day with a recap of yesterday, pending tasks, and a prioritized plan for today.",
       "author_github": "Alex8791-cyber",
       "license": "Apache-2.0",
       "category": "productivity",
-      "content_hash": "8919802f29caa746364167395e2ce969f5da7adc5d85d5be853f42a334b6507c",
-      "min_jarvis_version": "0.60.0"
+      "content_hash": "1d53a1ac16e8dcccdcc6696dba503799de88fabec1f47c842af067b4aa22ab90",
+      "min_jarvis_version": "0.60.0",
+      "tools_required": [
+        "get_recent_episodes",
+        "search_memory",
+        "list_directory"
+      ]
     },
     {
-      "name": "projekt-setup",
+      "name": "project-setup",
       "version": "1.0.0",
-      "description": "Projekt Setup",
+      "description": "Set up a project workspace with a README, folders, and a prioritized task list.",
       "author_github": "Alex8791-cyber",
       "license": "Apache-2.0",
       "category": "development",
-      "content_hash": "e3d1ce08c1e912c733af0c7d3919be52e75a1f96f559e44425a1fc0221575c20",
-      "min_jarvis_version": "0.60.0"
+      "content_hash": "9a2764c4aa5fddbb01c99819d5567464f23e44240ce03fcd4ecc286d77465b7e",
+      "min_jarvis_version": "0.60.0",
+      "tools_required": [
+        "write_file",
+        "list_directory",
+        "save_to_memory"
+      ]
     },
     {
-      "name": "tages-report",
+      "name": "daily-report",
       "version": "1.0.0",
-      "description": "Tages Report",
+      "description": "Summarize today's activities, open tasks, and preparations for tomorrow.",
       "author_github": "Alex8791-cyber",
       "license": "Apache-2.0",
       "category": "productivity",
-      "content_hash": "6c28b6a2aa0fe301574a4bbca25ca7070fa405fb27edbb0efd19722b35fff811",
-      "min_jarvis_version": "0.60.0"
+      "content_hash": "ead1c57578d0d196703f5c472560365cc71c08b6eb8e1ddb6c0fc968e7d9cd0b",
+      "min_jarvis_version": "0.60.0",
+      "tools_required": [
+        "search_memory",
+        "get_recent_episodes",
+        "calendar_upcoming",
+        "write_file"
+      ]
     },
     {
       "name": "todo-management",
       "version": "1.0.0",
-      "description": "Todo Management",
+      "description": "Read and update a task list, organize priorities, and track deadlines.",
       "author_github": "Alex8791-cyber",
       "license": "Apache-2.0",
       "category": "productivity",
-      "content_hash": "70cc30d1b16bf27065b944fcafe5c6c9c612449559e8522341287b0d62adfad4",
-      "min_jarvis_version": "0.60.0"
+      "content_hash": "99f38c209c94c87731be9dcbc5f04eff31eb28de8baa077472c88e3a7f32926b",
+      "min_jarvis_version": "0.60.0",
+      "tools_required": [
+        "search_memory",
+        "read_file",
+        "write_file"
+      ]
     },
     {
       "name": "typst-documents",
       "version": "1.0.0",
-      "description": "High-quality PDF document generation with Typst templates",
+      "description": "Create editable Typst documents and PDF copies for reports, letters, invoices, and other business documents.",
       "author_github": "Alex8791-cyber",
       "license": "Apache-2.0",
       "category": "productivity",
-      "content_hash": "138b4bfcd9cd1dae06c415e21528aafc03f22a0be00fac0ffa48fdce8161563e",
-      "min_jarvis_version": "0.68.0"
+      "content_hash": "bd93ff2fa28ab1511f372b3f1d2e5bc3eb92563d94e57f833585890d84137244",
+      "min_jarvis_version": "0.68.0",
+      "tools_required": [
+        "write_file",
+        "document_export"
+      ]
     },
     {
-      "name": "vertrag-pruefer",
+      "name": "contract-review",
       "version": "1.0.0",
-      "description": "Vertrag Pruefer",
+      "description": "Review contract terms, deadlines, obligations, and risks with references to the original clauses.",
       "author_github": "Alex8791-cyber",
       "license": "Apache-2.0",
       "category": "legal",
-      "content_hash": "117c4c917da71b65e97f51c7e7c5fb62ca6c6c918f25c884b684e948e4434cad",
-      "min_jarvis_version": "0.60.0"
+      "content_hash": "e1a1fc48ad613a60d308bb1eee8ae1693dc12434300456cc107c90a9468a072f",
+      "min_jarvis_version": "0.60.0",
+      "tools_required": [
+        "media_extract_text",
+        "analyze_document",
+        "search_memory",
+        "vault_save"
+      ]
     },
     {
-      "name": "web-recherche",
+      "name": "web-research",
       "version": "1.0.0",
-      "description": "Web Recherche",
+      "description": "Research a topic on the web and save a concise summary with sources and links.",
       "author_github": "Alex8791-cyber",
       "license": "Apache-2.0",
       "category": "research",
-      "content_hash": "095e2622c80170128c7e102c8968c2edff0d9e414fa75e15a203c1d4d2266a95",
-      "min_jarvis_version": "0.60.0"
+      "content_hash": "7a90cc7078bd7d6997b0c00509d4a625c9b8baa3e9366582f157c6c6a033cf67",
+      "min_jarvis_version": "0.60.0",
+      "tools_required": [
+        "web_search",
+        "write_file"
+      ]
     },
     {
-      "name": "wissens-synthese",
+      "name": "knowledge-synthesis",
       "version": "1.0.0",
-      "description": "Wissens Synthese",
+      "description": "Compare stored knowledge with current sources, identify contradictions, and trace changes over time.",
       "author_github": "Alex8791-cyber",
       "license": "Apache-2.0",
       "category": "analysis",
-      "content_hash": "a4e18bc35af83805eb535fb33163a3be6cf646cae5eac045429fa17d333384a3",
-      "min_jarvis_version": "0.60.0"
+      "content_hash": "da87e8e4e1cebb6451a1859b600377db668b5f266ebab06b98b94445c4941d63",
+      "min_jarvis_version": "0.60.0",
+      "tools_required": [
+        "knowledge_synthesize",
+        "knowledge_contradictions",
+        "knowledge_timeline",
+        "knowledge_gaps",
+        "vault_save"
+      ]
     },
     {
       "name": "workflow-recorder",
       "version": "1.0.0",
-      "description": "Workflow Recorder",
+      "description": "Turn a repeatable process into a reusable skill with trigger phrases and a test run.",
       "author_github": "Alex8791-cyber",
       "license": "Apache-2.0",
       "category": "automation",
-      "content_hash": "728b53f8dcde9ba50d0942c3f542802aadb92064a2c3e0d27e56e5331f867c9f",
-      "min_jarvis_version": "0.60.0"
+      "content_hash": "50f50e52d20c55651daed005ac07bae490a4fdf52f878e4a20f8742104fd7d16",
+      "min_jarvis_version": "0.60.0",
+      "tools_required": [
+        "write_file",
+        "create_skill",
+        "search_memory",
+        "list_skills",
+        "read_file"
+      ]
     },
     {
       "name": "reddit-lead-hunter",
-      "version": "1.0.0",
-      "description": "Scans Reddit 24/7 for high-intent posts, scores them 0-100, and drafts context-aware replies via LLM",
+      "version": "1.1.0",
+      "description": "Find potential customers on Reddit, score buying intent, and draft replies for review.",
       "author_github": "Alex8791-cyber",
       "license": "Apache-2.0",
       "category": "marketing",
-      "content_hash": "ca80da3d9a2c5f8cc55f53ffd00ace0cdc60083865d09eddbb5a5f9bb0095375",
-      "min_jarvis_version": "0.82.0"
+      "content_hash": "741254f34dd9b692fcab9ad092f98003033dbb2c227efebf1c3c8e69509c66ae",
+      "min_jarvis_version": "0.82.0",
+      "tools_required": [
+        "social_scan",
+        "social_leads"
+      ]
     }
   ],
   "version": "2.0.0",
-  "total": 19
+  "total": 20
 }
