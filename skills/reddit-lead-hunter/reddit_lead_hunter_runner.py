@@ -4,25 +4,19 @@ reddit_lead_hunter_runner.py
 Command-line runner for the Reddit Lead Hunter skill.
 
 Usage:
-    python reddit_lead_hunter_runner.py --config config.json
+    python reddit_lead_hunter_runner.py --config config.example.json
     python reddit_lead_hunter_runner.py --subreddits LocalLLaMA SaaS --min-score 65
     python reddit_lead_hunter_runner.py --once   # Run one scan and exit
 
-Environment variables (as an alternative to config.json):
-    REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET, REDDIT_USER_AGENT
-    COGNITHOR_LLM_PROVIDER, COGNITHOR_LLM_MODEL, COGNITHOR_LLM_BASE_URL
+Use a JSON configuration file or pass options on the command line.
+The public Reddit feed requires no API key.
 """
 
 import argparse
 import json
 import logging
-import os
-import sys
 
-# Allow the skill to be imported without installing the package.
-sys.path.insert(0, os.path.dirname(__file__))
-
-from skills.reddit_lead_hunter import (
+from reddit_lead_hunter import (
     LeadHunterConfig,
     RedditLead,
     RedditLeadHunterSkill,
