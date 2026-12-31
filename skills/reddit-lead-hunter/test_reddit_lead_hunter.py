@@ -1,14 +1,14 @@
 """
 tests/test_reddit_lead_hunter.py
 ==================================
-Vollständige Test-Suite für den Reddit Lead Hunter Skill.
+Full test suite for the Reddit Lead Hunter skill.
 
-Ausführen:
+Run the tests:
     pytest tests/test_reddit_lead_hunter.py -v
-    pytest tests/test_reddit_lead_hunter.py -v --tb=short  # Kurzausgabe
+    pytest tests/test_reddit_lead_hunter.py -v --tb=short  # Short tracebacks
 
-Alle externen Abhängigkeiten (Reddit API, LLM) werden gemockt.
-Kein Netzwerkzugriff nötig.
+The tests mock all external services (Reddit API and LLM).
+No network access is required.
 """
 
 from __future__ import annotations
@@ -38,11 +38,11 @@ from skills.reddit_lead_hunter import (
 
 
 # ---------------------------------------------------------------------------
-# Fixtures & Hilfsfunktionen
+# Fixtures and helper functions
 # ---------------------------------------------------------------------------
 
 def make_config(**overrides: Any) -> LeadHunterConfig:
-    """Erstellt eine Test-Konfiguration mit sicheren Dummy-Credentials."""
+    """Create a test configuration with dummy credentials."""
     defaults = dict(
         product_name="Cognithor",
         product_description="Open-source Agent Operating System",
@@ -71,7 +71,7 @@ def make_mock_post(
     created_utc: float = 1700000000.0,
     permalink: str = "/r/LocalLLaMA/comments/abc123/test_post/",
 ) -> MagicMock:
-    """Erstellt einen Mock für ein praw.models.Submission-Objekt."""
+    """Create a mock praw.models.Submission object."""
     post = MagicMock()
     post.id = post_id
     post.title = title
@@ -108,7 +108,7 @@ class TestLeadHunterConfig(unittest.TestCase):
 
     def test_posts_per_subreddit_validation(self) -> None:
         with self.assertRaises(Exception):
-            make_config(posts_per_subreddit=5)  # unter minimum 10
+            make_config(posts_per_subreddit=5)  # Below the minimum of 10
         with self.assertRaises(Exception):
             make_config(posts_per_subreddit=501)
 
@@ -182,13 +182,13 @@ class TestRedditLead(unittest.TestCase):
 
     def test_detected_at_is_iso_format(self) -> None:
         lead = self._make_lead()
-        # Sollte ISO-Datetime sein
+        # The timestamp should be in ISO format.
         datetime.fromisoformat(lead.detected_at)
 
     def test_to_dict_serializable(self) -> None:
         lead = self._make_lead()
         d = lead.to_dict()
-        # Muss JSON-serialisierbar sein
+        # The dictionary must be JSON serializable.
         json_str = json.dumps(d)
         restored = json.loads(json_str)
         self.assertEqual(restored["post_id"], "xyz789")
@@ -241,7 +241,7 @@ class TestScanResult(unittest.TestCase):
         self.assertIn("100", summary)
         self.assertIn("40", summary)
         self.assertIn("55", summary)
-        self.assertIn("0 Leads", summary)
+        self.assertIn("0 leads", summary)
 
 
 # ---------------------------------------------------------------------------
@@ -277,7 +277,7 @@ class TestSeenPostStore(unittest.TestCase):
 
     def test_persistence_across_instances(self) -> None:
         self.store.mark_seen("persistent_post")
-        # Neue Instanz, gleiche Datei
+        # New instance, same file
         store2 = SeenPostStore(self.tmp_file)
         self.assertTrue(store2.already_seen("persistent_post"))
 
@@ -383,13 +383,13 @@ class TestIntentScorer(unittest.TestCase):
 
     def test_invalid_json_returns_zero(self) -> None:
         scorer, mock_llm = self._make_scorer()
-        mock_llm.complete.return_value = "Das ist kein JSON!"
+        mock_llm.complete.return_value = "This is not JSON!"
         score, reasoning = scorer.score(make_mock_post())
         self.assertEqual(score, 0)
-        self.assertIn("fehlgeschlagen", reasoning.lower())
+        self.assertIn("failed", reasoning.lower())
 
     def test_json_embedded_in_text_parsed(self) -> None:
-        """LLM gibt manchmal JSON in Text ein — muss trotzdem funktionieren."""
+        """Parse JSON even when the LLM adds surrounding text."""
         scorer, mock_llm = self._make_scorer()
         mock_llm.complete.return_value = 'Sure! Here is the result: {"score": 65, "reasoning": "Relevant"} Hope that helps!'
         score, _ = scorer.score(make_mock_post())
@@ -401,9 +401,9 @@ class TestIntentScorer(unittest.TestCase):
         long_body = "x" * 5000
         post = make_mock_post(body=long_body)
         scorer.score(post)
-        # Im Prompt sollte der Body auf 1000 Zeichen begrenzt sein
+        # Limit the post body to 1,000 characters in the prompt.
         prompt_used = mock_llm.complete.call_args[0][0]
-        # 1000 'x' drin, aber nicht 5000
+        # Only the first 1,000 of the 5,000 'x' characters should appear.
         self.assertIn("x" * 100, prompt_used)
         self.assertNotIn("x" * 1001, prompt_used)
 
@@ -430,7 +430,7 @@ class TestReplyDrafter(unittest.TestCase):
         mock_llm.complete.side_effect = httpx.HTTPError("Connection refused")
         drafter = ReplyDrafter(mock_llm, config)
         result = drafter.draft(make_mock_post())
-        self.assertIn("konnte nicht generiert werden", result)
+        self.assertIn("Could not generate a draft reply", result)
 
     def test_product_name_in_prompt(self) -> None:
         config = make_config(product_name="SuperAgent")
@@ -443,7 +443,7 @@ class TestReplyDrafter(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# Tests: RedditLeadHunterSkill (Integration, vollständig gemockt)
+# Tests: RedditLeadHunterSkill (fully mocked integration tests)
 # ---------------------------------------------------------------------------
 
 class TestRedditLeadHunterSkill(unittest.TestCase):
@@ -458,17 +458,17 @@ class TestRedditLeadHunterSkill(unittest.TestCase):
 
         with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as f:
             seen_path = f.name
-        os.unlink(seen_path)  # SeenPostStore legt Datei selbst an
+        os.unlink(seen_path)  # SeenPostStore creates its own file.
         seen_store = SeenPostStore(seen_path)
 
-        # Alle externen Abhängigkeiten mocken
+        # Mock all external dependencies.
         with patch("praw.Reddit"):
             skill = RedditLeadHunterSkill(
                 config=config,
                 seen_store=seen_store,
                 notification_callback=notification_callback,
             )
-            # LLM-Responses mocken
+            # Mock the LLM responses.
             skill._scorer = MagicMock()
             skill._scorer.score.return_value = (score, f"Score {score} — relevant post")
             skill._drafter = MagicMock()
@@ -479,7 +479,7 @@ class TestRedditLeadHunterSkill(unittest.TestCase):
     def _inject_reddit_posts(
         self, skill: RedditLeadHunterSkill, posts_per_sub: list[list]
     ) -> None:
-        """Injiziert Mock-Posts pro Subreddit."""
+        """Inject mock posts for each subreddit."""
         subreddit_mocks = []
         for posts in posts_per_sub:
             sub_mock = MagicMock()
@@ -487,7 +487,7 @@ class TestRedditLeadHunterSkill(unittest.TestCase):
             subreddit_mocks.append(sub_mock)
         skill._reddit.subreddit.side_effect = subreddit_mocks
 
-    # --- Basis-Funktionalität ---
+    # --- Basic functionality ---
 
     def test_scan_once_returns_scan_result(self) -> None:
         skill, _ = self._make_skill()
@@ -525,12 +525,12 @@ class TestRedditLeadHunterSkill(unittest.TestCase):
 
     def test_short_title_post_skipped(self) -> None:
         skill, _ = self._make_skill(score=90)
-        post = make_mock_post(title="Hi")  # Unter 15 Zeichen
+        post = make_mock_post(title="Hi")  # Fewer than 15 characters
         self._inject_reddit_posts(skill, [[post], []])
         result = skill.scan_once()
         self.assertEqual(result.lead_count, 0)
 
-    # --- Notification-Callback ---
+    # --- Notification callback ---
 
     def test_notification_callback_called_for_lead(self) -> None:
         callback = MagicMock()
@@ -558,11 +558,11 @@ class TestRedditLeadHunterSkill(unittest.TestCase):
         skill, _ = self._make_skill(score=75, notification_callback=bad_callback)
         post = make_mock_post()
         self._inject_reddit_posts(skill, [[post], []])
-        # Darf keine Exception werfen
+        # The scan should finish without raising an exception.
         result = skill.scan_once()
-        self.assertEqual(result.lead_count, 1)  # Lead trotzdem gezählt
+        self.assertEqual(result.lead_count, 1)  # The lead still counts.
 
-    # --- Multi-Subreddit ---
+    # --- Multiple subreddits ---
 
     def test_multiple_subreddits_scanned(self) -> None:
         config = make_config(subreddits=["LocalLLaMA", "SaaS", "Python"])
@@ -583,10 +583,10 @@ class TestRedditLeadHunterSkill(unittest.TestCase):
         bad_sub.new.side_effect = Exception("Subreddit banned")
         skill._reddit.subreddit.side_effect = [good_sub, bad_sub]
         result = skill.scan_once()
-        # Skill läuft weiter trotz Fehler in einem Subreddit
+        # The skill should continue even if one subreddit returns an error.
         self.assertGreaterEqual(result.posts_checked, 0)
 
-    # --- Lead-Felder ---
+    # --- Lead fields ---
 
     def test_lead_has_correct_url_format(self) -> None:
         skill, _ = self._make_skill(score=75)
@@ -641,7 +641,7 @@ class TestRedditLeadHunterSkill(unittest.TestCase):
             pass
         skill._llm.close.assert_called_once()
 
-    # --- Statistiken ---
+    # --- Statistics ---
 
     def test_scan_result_counts_are_accurate(self) -> None:
         config = make_config(min_intent_score=60)
@@ -666,7 +666,7 @@ class TestRedditLeadHunterSkill(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# Tests: Config-Validierung (Edge Cases)
+# Tests: Configuration validation (edge cases)
 # ---------------------------------------------------------------------------
 
 class TestConfigEdgeCases(unittest.TestCase):
@@ -681,7 +681,7 @@ class TestConfigEdgeCases(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# Einstiegspunkt
+# Entry point
 # ---------------------------------------------------------------------------
 
 if __name__ == "__main__":

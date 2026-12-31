@@ -1,0 +1,27 @@
+{
+  "name": "document-analysis",
+  "version": "1.0.0",
+  "description": "Document Analysis",
+  "author_github": "Alex8791-cyber",
+  "category": "analysis",
+  "tools_required": [
+    "media_extract_text",
+    "analyze_document",
+    "vault_save"
+  ],
+  "trigger_keywords": [
+    "Document",
+    "analyze",
+    "PDF",
+    "contract",
+    "quote",
+    "summarize",
+    "DOCX",
+    "analysis",
+    "evaluate",
+    "report",
+    "minutes"
+  ],
+  "priority": 5,
+  "content_hash": "ebcda5cf96bffa837ee2916d0bd9b48d979addfb9dbb39e73db619a26a321ddd"
+}

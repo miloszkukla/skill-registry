@@ -1,0 +1,25 @@
+{
+  "name": "contact-research",
+  "version": "1.0.0",
+  "description": "Contact Research",
+  "author_github": "Alex8791-cyber",
+  "category": "research",
+  "tools_required": [
+    "search_memory",
+    "web_search",
+    "add_entity",
+    "save_to_memory",
+    "write_file"
+  ],
+  "trigger_keywords": [
+    "Contact",
+    "research",
+    "person",
+    "company",
+    "background",
+    "meeting participant",
+    "look up"
+  ],
+  "priority": 5,
+  "content_hash": "103b26e1f3caee0d9a0044ec3cd01b66dd618e84274be5a9722a2e219bec047b"
+}

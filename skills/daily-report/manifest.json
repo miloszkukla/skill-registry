@@ -1,7 +1,7 @@
 {
-  "name": "tages-report",
+  "name": "daily-report",
   "version": "1.0.0",
-  "description": "Tages Report",
+  "description": "Daily Report",
   "author_github": "Alex8791-cyber",
   "category": "productivity",
   "tools_required": [
@@ -14,17 +14,17 @@
     "write_file"
   ],
   "trigger_keywords": [
-    "Tagesreport",
-    "Tagesbericht",
-    "Zusammenfassung heute",
-    "was habe ich gemacht",
-    "Tagesrueckblick",
+    "End-of-Day Report",
+    "Daily Summary",
+    "today's summary",
+    "what did I do",
+    "Daily Recap",
     "Daily Report",
     "EOD",
     "End of Day",
-    "Abend-Briefing",
-    "was wurde erledigt"
+    "Evening Briefing",
+    "what got done"
   ],
   "priority": 6,
-  "content_hash": "9423f587c869c8d9f8dfa585386b0fa31e5b00d6388a949798d7db40bde9ff53"
+  "content_hash": "4d7b78d82d9f89f7c3f9e4253ea71c2e9147cdfc599a5f957a136f0a744555d7"
 }

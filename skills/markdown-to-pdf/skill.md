@@ -1,6 +1,6 @@
 ---
-name: Markdown zu PDF
-trigger_keywords: [markdown, md, konvertieren, convert, pdf, export]
+name: markdown-to-pdf
+trigger_keywords: [markdown, md, convert, pdf, export]
 tools_required: [typst_render]
 category: productivity
 priority: 2
@@ -11,22 +11,22 @@ avg_score: 0.0
 last_used: null
 learned_from: [typst-integration]
 ---
-# Markdown zu PDF Konvertierung
+# Markdown to PDF Conversion
 
-## Wann anwenden
-Wenn der User Markdown-Text als hochwertiges PDF haben moechte.
+## When to use
+Use this skill when the user wants to turn Markdown text into a high-quality PDF.
 
-## Konvertierung Markdown → Typst
+## Converting Markdown to Typst
 | Markdown | Typst |
 |----------|-------|
-| `# Titel` | `= Titel` |
-| `## Abschnitt` | `== Abschnitt` |
-| `**fett**` | `*fett*` |
-| `*kursiv*` | `_kursiv_` |
-| `- Punkt` | `- Punkt` |
-| Tabellen | `#table(columns: N, ...)` |
+| `# Title` | `= Title` |
+| `## Section` | `== Section` |
+| `**bold**` | `*bold*` |
+| `*italic*` | `_italic_` |
+| `- Item` | `- Item` |
+| Tables | `#table(columns: N, ...)` |
 
-## Vorgehen
-1. Konvertiere Markdown-Syntax zu Typst
-2. Setze Seiteneinstellungen: `#set page(paper: "a4", margin: 2cm)`
-3. Nutze `typst_render` um PDF zu erstellen
+## Workflow
+1. Convert the Markdown syntax to Typst.
+2. Set the page size and margins with `#set page(paper: "a4", margin: 2cm)`.
+3. Generate the PDF with `typst_render`.

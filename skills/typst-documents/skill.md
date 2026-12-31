@@ -1,6 +1,6 @@
 ---
-name: Typst Document Generation
-trigger_keywords: [typst, pdf, bericht, rechnung, brief, report, invoice, letter, wissenschaftlich, vorlage, template]
+name: typst-documents
+trigger_keywords: [typst, pdf, report, invoice, letter, academic, template]
 tools_required: [typst_render, template_list, template_render]
 category: productivity
 priority: 3
@@ -13,27 +13,29 @@ learned_from: [typst-integration]
 ---
 # Typst Document Generation
 
-## Wann anwenden
-Wenn der User hochwertige PDF-Dokumente erstellen moechte (Berichte, Briefe, Rechnungen, wissenschaftliche Arbeiten).
+## When to use
+Use this skill to create high-quality PDF documents such as reports, letters, invoices, and academic papers.
 
-## Verfuegbare Templates
-- **Brief**: Formeller Geschaeftsbrief (9 Variablen)
-- **Rechnung**: Rechnung mit Positionen (9 Variablen)
-- **Bericht**: Strukturierter Bericht mit Inhaltsverzeichnis (6 Variablen)
-- **Lebenslauf**: Professioneller CV (8 Variablen)
-- **Protokoll**: Besprechungsprotokoll (9 Variablen)
-- **Angebot**: Geschaeftliches Angebot (12 Variablen)
+## Available templates
+| Template | Purpose | Variables |
+|----------|---------|-----------|
+| Letter | Formal business letter | 9 |
+| Invoice | Itemized invoice | 9 |
+| Report | Structured report with a table of contents | 6 |
+| Résumé | Professional CV | 8 |
+| Minutes | Meeting minutes | 9 |
+| Quote | Business quotation | 12 |
 
-## Vorgehen
-1. `template_list` zeigt verfuegbare Vorlagen
-2. `template_render` fuellt Vorlage mit Werten und kompiliert zu PDF
-3. Fuer freie Dokumente: `typst_render` mit eigenem Typst-Code
+## Workflow
+1. List the available templates with `template_list`.
+2. Use `template_render` to fill in the selected template and compile it to PDF.
+3. For a custom document, pass your own Typst code to `typst_render`.
 
-## Grundsyntax
+## Basic syntax
 ```typst
 #set page(paper: "a4", margin: 2cm)
-= Titel
-== Abschnitt
-Text. *Fett.* _Kursiv._
+= Title
+== Section
+Text. *Bold.* _Italic._
 #table(columns: 2, [A], [B], [1], [2])
 ```

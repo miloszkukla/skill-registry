@@ -1,7 +1,7 @@
 {
-  "name": "meeting-protokoll",
+  "name": "meeting-minutes",
   "version": "1.0.0",
-  "description": "Meeting Protokoll",
+  "description": "Meeting Minutes",
   "author_github": "Alex8791-cyber",
   "category": "productivity",
   "tools_required": [
@@ -13,17 +13,17 @@
     "vault_save"
   ],
   "trigger_keywords": [
-    "Protokoll",
-    "Mitschrift",
+    "Minutes",
+    "Take Notes",
     "Meeting Notes",
-    "Besprechungsnotizen",
-    "Transkript",
+    "Meeting Minutes",
+    "Transcript",
     "Action Items",
-    "Entscheidungen",
-    "Nachbereitung",
+    "Decisions",
+    "Meeting Recap",
     "Follow-Up",
-    "was wurde besprochen"
+    "what was discussed"
   ],
   "priority": 6,
-  "content_hash": "27240b88c9b1733bd61af7c833ac8a2ac907ebd38d1982c9f9156197b2da367f"
+  "content_hash": "1b62546abe14343f2fd01606dbec7c880d6821a4d0a567c6b16958f9919e10a1"
 }

@@ -14,18 +14,18 @@
   ],
   "trigger_keywords": [
     "Workflow",
-    "Automatisierung",
-    "automatisieren",
-    "Ablauf aufnehmen",
-    "Prozess erstellen",
-    "immer wenn",
-    "jedes Mal wenn",
-    "wiederholbar",
+    "Automation",
+    "Automate",
+    "Record a workflow",
+    "Create a process",
+    "Whenever",
+    "Every time",
+    "Repeatable",
     "Routine",
-    "Vorlage erstellen",
-    "Skill erstellen",
-    "neuer Skill"
+    "Create a template",
+    "Create a skill",
+    "New skill"
   ],
   "priority": 7,
-  "content_hash": "38407796e3f5ed875b282e445c2435b1c5b971c81ac96499b62011790d3d7181"
+  "content_hash": "080ed5751cf2b3dfad557b2bfd2812ba4c8f292f42c1f4e8eb61c0b39af4ca03"
 }

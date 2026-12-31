@@ -1,0 +1,28 @@
+{
+  "name": "knowledge-synthesis",
+  "version": "1.0.0",
+  "description": "Knowledge Synthesis",
+  "author_github": "Alex8791-cyber",
+  "category": "analysis",
+  "tools_required": [
+    "knowledge_synthesize",
+    "knowledge_contradictions",
+    "knowledge_timeline",
+    "knowledge_gaps",
+    "vault_save"
+  ],
+  "trigger_keywords": [
+    "Synthesis",
+    "combine",
+    "overview",
+    "big picture",
+    "what do we know",
+    "current knowledge",
+    "contradictions",
+    "timeline",
+    "knowledge gaps",
+    "fact check"
+  ],
+  "priority": 6,
+  "content_hash": "5d17b0e58d1064fa7cd43a6046c90ab258dc8cfb95216e590b8556e815d86a89"
+}

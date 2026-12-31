@@ -20,13 +20,13 @@
     "Lead Generation",
     "Reddit Monitoring",
     "Intent Score",
-    "Kaufintent",
+    "Purchase Intent",
     "Reddit Leads",
     "Community Monitoring"
   ],
   "priority": 7,
   "min_jarvis_version": "0.82.0",
-  "content_hash": "9b2f4b6c64cf2d46bb0659fb4bdf71ebd7200ebc65861cea98d1688135acc502",
+  "content_hash": "e41b3feacef32685d1fdce29f8730c3a27672331ae5bf4d2951f9f3c9bf0d144",
   "dependencies": [
     "pydantic>=2.0.0",
     "httpx>=0.27.0"

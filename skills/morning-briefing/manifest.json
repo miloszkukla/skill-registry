@@ -1,7 +1,7 @@
 {
-  "name": "morgen-briefing",
+  "name": "morning-briefing",
   "version": "1.0.0",
-  "description": "Morgen Briefing",
+  "description": "Morning Briefing",
   "author_github": "Alex8791-cyber",
   "category": "productivity",
   "tools_required": [
@@ -12,12 +12,12 @@
   ],
   "trigger_keywords": [
     "Briefing",
-    "Morgen",
-    "Tagesplan",
-    "Überblick",
-    "Zusammenfassung",
-    "was steht an"
+    "Morning",
+    "Daily Plan",
+    "Overview",
+    "Summary",
+    "what's coming up"
   ],
   "priority": 4,
-  "content_hash": "ea30cbcd0225517e24270e2cfa1cd9c3f870a9e9111563304dc424b18129839c"
+  "content_hash": "bdee2d1b05a134b0e78279b4e8916f6b4804e6b2b4ac3b19cecd50f0e9194614"
 }

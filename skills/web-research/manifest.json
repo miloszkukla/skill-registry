@@ -1,0 +1,21 @@
+{
+  "name": "web-research",
+  "version": "1.0.0",
+  "description": "Web Research",
+  "author_github": "Alex8791-cyber",
+  "category": "research",
+  "tools_required": [
+    "web_search",
+    "write_file"
+  ],
+  "trigger_keywords": [
+    "Research",
+    "look up",
+    "summary",
+    "Internet",
+    "web search",
+    "search"
+  ],
+  "priority": 5,
+  "content_hash": "a1521380d7635f89ca38cb8007fbac1efe766f8acc389c420c24e94f8d3ecb40"
+}

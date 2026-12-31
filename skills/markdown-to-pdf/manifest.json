@@ -5,7 +5,7 @@
   "author_github": "Alex8791-cyber",
   "license": "Apache-2.0",
   "category": "productivity",
-  "trigger_keywords": ["markdown", "md", "konvertieren", "convert", "pdf"],
+  "trigger_keywords": ["markdown", "md", "convert", "pdf", "export"],
   "tools_required": ["typst_render"],
   "max_tool_calls": 3,
   "min_jarvis_version": "0.68.0"

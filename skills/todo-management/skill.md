@@ -1,6 +1,6 @@
 ---
 name: todo-management
-trigger_keywords: [To-Do, Aufgaben, ToDo, Liste, Aufgabenliste, organisieren, Planung]
+trigger_keywords: [To-Do, Tasks, ToDo, List, Task List, organize, Planning]
 tools_required: [search_memory, write_file]
 category: productivity
 priority: 5
@@ -11,28 +11,34 @@ avg_score: 0.0
 last_used: null
 learned_from: [initial-setup]
 ---
-# Aufgaben‑ und To‑Do‑Management
+# Task and To-Do Management
 
-## Wann anwenden
-Wenn der Benutzer seine Aufgaben organisieren, priorisieren oder eine neue To‑Do‑Liste erstellen möchte.
-Typische Trigger: „Organisiere meine Aufgabenliste“, „Neue Aufgabe hinzufügen“, „Was steht noch an?“. 
+## When to use
+Use this skill when the user wants to organize or prioritize tasks or
+create a new to-do list.
 
-## Voraussetzungen
-- Falls vorhanden, eine bestehende Aufgabenliste (z. B. als Markdown-Datei im Workspace)
-- Priorisierungskriterien (z. B. Wichtigkeit, Deadline)
+Typical requests include "Organize my task list", "Add a new task", and
+"What's left to do?"
 
-## Ablauf
-1. **Bestehende Liste laden** — Mit `search_memory` oder `read_file` nach vorhandenen Aufgabenlisten suchen (z. B. Dateien im Workspace oder im episodischen Gedächtnis).
-2. **Neue Aufgaben abfragen** — Den Benutzer nach neuen Aufgaben, Deadlines und Prioritäten fragen.
-3. **Liste aktualisieren** — Neue Aufgaben einfügen, bestehende aktualisieren und nach Priorität sortieren.
-4. **Zusammenfassung erstellen** — Eine strukturierte To‑Do‑Liste mit Kategorien wie „Heute“, „Diese Woche“, „Später“.
-5. **Speichern** — Liste als Markdown‑Datei im Workspace ablegen (`todo-{datum}.md`). Tool: `write_file`.
+## Prerequisites
+- An existing task list, if available (e.g., a Markdown file in the workspace)
+- Criteria for prioritizing tasks, such as importance or deadline
 
-## Bekannte Fallstricke
-- Überfällige Aufgaben kennzeichnen und priorisieren.
-- Unterschiedliche Prioritätsbegriffe klären (z. B. „hoch“, „dringend“).
+## Workflow
+1. **Load the current list** — Use `search_memory` or `read_file` to look for
+   existing task lists in episodic memory or workspace files.
+2. **Ask about new tasks** — Ask the user for new tasks, deadlines, and priorities.
+3. **Update the list** — Add new tasks, revise existing ones, and sort by priority.
+4. **Summarize the tasks** — Group the to-do list into categories such as
+   "Today", "This Week", and "Later".
+5. **Save the list** — Use `write_file` to save the list as `todo-{date}.md`
+   in the workspace.
 
-## Qualitätskriterien
-- Vollständige Aufgabenliste mit Prioritäten und Deadlines
-- Klarer Überblick über kurzfristige und langfristige Aufgaben
-- Datei im Workspace gespeichert
+## Common pitfalls
+- Flag and prioritize overdue tasks.
+- Clarify what different priority labels such as "high" and "urgent" mean.
+
+## Quality criteria
+- The list includes every task with its priority and deadline.
+- The user can easily distinguish short-term and long-term tasks.
+- The file is saved in the workspace.

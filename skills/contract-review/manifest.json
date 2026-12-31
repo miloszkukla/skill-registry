@@ -1,0 +1,33 @@
+{
+  "name": "contract-review",
+  "version": "1.0.0",
+  "description": "Contract Review",
+  "author_github": "Alex8791-cyber",
+  "category": "legal",
+  "tools_required": [
+    "media_extract_text",
+    "analyze_document",
+    "search_memory",
+    "vault_save",
+    "web_search"
+  ],
+  "trigger_keywords": [
+    "Contract",
+    "review a contract",
+    "contract review",
+    "terms and conditions",
+    "clause",
+    "risk",
+    "legal",
+    "notice period",
+    "liability",
+    "contract analysis",
+    "NDA",
+    "SLA",
+    "service agreement",
+    "rental agreement",
+    "employment contract"
+  ],
+  "priority": 6,
+  "content_hash": "b2a1ca2ae280e0deac214888293fb1e180968cdc107dc254b31196751e08cc96"
+}

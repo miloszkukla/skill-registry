@@ -1,6 +1,6 @@
 ---
 name: reddit-lead-hunter
-trigger_keywords: [Reddit, Lead Hunter, Reddit Scan, Social Listening, Lead Generation, Reddit Monitoring, Intent Score, Kaufintent, Reddit Leads, Community Monitoring]
+trigger_keywords: [Reddit, Lead Hunter, Reddit Scan, Social Listening, Lead Generation, Reddit Monitoring, Intent Score, Purchase Intent, Reddit Leads, Community Monitoring]
 tools_required: [web_search, search_and_read, write_file, run_python, send_message]
 category: marketing
 priority: 7
@@ -15,59 +15,58 @@ agent: researcher
 
 # Reddit Lead Hunter
 
-## Wann anwenden
-Wenn der Benutzer Reddit nach potenziellen Kunden oder relevanten Diskussionen scannen moechte. Geeignet fuer Social Listening, Lead-Generierung und Community-Monitoring.
+## When to use
+Use this skill when the user wants to find potential customers or relevant discussions on Reddit. It supports social listening, lead generation, and community monitoring.
 
-## Was dieser Skill macht
-1. Scannt konfigurierte Subreddits nach neuen Posts
-2. Filtert Spam, Konkurrenten und Low-Quality-Posts heraus
-3. Bewertet jeden Post mit einem Intent-Score von 0-100
-4. Draftet kontextbewusste Antworten im konfigurierten Ton
-5. Verhindert Duplikate ueber den integrierten SeenPostStore
-6. Kann kontinuierlich im Daemon-Modus laufen
+## Workflow
+1. Scan the configured subreddits for new posts.
+2. Filter out spam, competitors, and low-quality posts.
+3. Score each post for buying intent on a scale of 0 to 100.
+4. Draft replies tailored to each post in the configured tone.
+5. Prevent duplicates with the built-in `SeenPostStore`.
+6. Run continuously in daemon mode if needed.
 
-## Voraussetzungen
-- Reddit API Key (kostenlos: reddit.com/prefs/apps, Script-App)
-- `pip install praw pydantic httpx`
-- Umgebungsvariablen: `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET`, `REDDIT_USER_AGENT`
+## Prerequisites
+- Install the Python dependencies with `pip install -r requirements.txt`.
+- The skill reads Reddit's public JSON feed, so no Reddit API key is required.
 
-## Nutzung
+## Usage
 
-### Einmal-Scan
+### Run a single scan
 ```
-Scanne Reddit nach Leads fuer Cognithor in r/LocalLLaMA, r/SaaS und r/Python
+Scan r/LocalLLaMA, r/SaaS, and r/Python for potential Cognithor customers.
 ```
 
-### Konfigurierter Daemon
+### Run as a daemon with a configuration file
 ```bash
 python reddit_lead_hunter_runner.py --config config.example.json
 ```
 
-### Mit Slack-Benachrichtigung
+### Send Slack notifications
 ```bash
 python reddit_lead_hunter_runner.py --once --slack-webhook "https://hooks.slack.com/..."
 ```
 
-## Konfiguration (config.example.json)
-- `product_name` — Name deines Produkts
-- `product_description` — Ein-Satz-Beschreibung fuer die KI-Scoring-Prompts
-- `reply_tone` — Gewuenschter Antwort-Stil (z.B. "helpful, technically credible")
-- `subreddits` — Liste der zu ueberwachenden Subreddits
-- `min_intent_score` — Minimum-Score fuer einen Lead (0-100, empfohlen: 65)
-- `scan_interval_seconds` — Pause zwischen Scans (Standard: 1800 = 30 Min)
-- `llm_provider` — ollama, openai, oder anthropic
-- `llm_model` — Modellname (z.B. qwen2.5:27b)
+## Configuration (`config.example.json`)
+- `product_name` — Your product's name
+- `product_description` — One-sentence product description for the scoring prompts
+- `reply_tone` — Desired tone for replies, such as "helpful, technically credible"
+- `subreddits` — List of subreddits to monitor
+- `min_intent_score` — Minimum score for a post to qualify as a lead (0–100, recommended value 65)
+- `scan_interval_seconds` — Time between scans in seconds (default 1,800 seconds or 30 minutes)
+- `llm_provider` — `ollama`, `openai`, or `anthropic`
+- `llm_model` — Model name, such as `qwen2.5:27b`
 
-## Enthaltene Dateien
-- `reddit_lead_hunter.py` — Kern-Skill (Scan, Scoring, Drafting, Export)
-- `reddit_lead_hunter_runner.py` — CLI Runner mit Daemon-Modus und Slack-Webhook
-- `config.example.json` — Beispiel-Konfiguration
-- `requirements.txt` — Python-Abhaengigkeiten
-- `test_reddit_lead_hunter.py` — 54 Tests (komplett gemockt, kein API-Key noetig)
+## Included files
+- `reddit_lead_hunter.py` — Core skill for scanning, scoring, drafting, and exporting
+- `reddit_lead_hunter_runner.py` — Command-line runner with daemon mode and Slack webhook support
+- `config.example.json` — Sample configuration
+- `requirements.txt` — Python dependencies
+- `test_reddit_lead_hunter.py` — 54 tests with mocked external services and no API key requirement
 
-## Cognithor-Vorteile gegenueber Huntopic
-- 16 LLM-Anbieter statt 1
-- 5-Tier Memory verhindert Duplikate persistent
-- 17 Notification-Channels (Slack, Telegram, Discord, ...)
-- Lokaler Betrieb via Ollama (DSGVO-konform)
-- Audit-Trail via Hashline Guard
+## Advantages of Cognithor over Huntopic
+- Support for 16 LLM providers compared with Huntopic's one
+- Five-tier memory that prevents duplicates across scans
+- 17 notification channels, including Slack, Telegram, and Discord
+- GDPR-compliant local operation using Ollama
+- An audit trail through Hashline Guard

@@ -11,12 +11,12 @@
   "trigger_keywords": [
     "Email",
     "E-Mail",
-    "Postfach",
-    "sortieren",
+    "Mailbox",
+    "sort",
     "triage",
-    "Eingang",
+    "Incoming Mail",
     "Inbox"
   ],
   "priority": 5,
-  "content_hash": "66d2b1d3a9115d1cd631281bd1d2f9205c7cc42e5bd1f8bfdc96bf40ea287358"
+  "content_hash": "478956d74e511129a008775ec646f4fb82f5952768b92d130e0e7a1bbdd4b400"
 }

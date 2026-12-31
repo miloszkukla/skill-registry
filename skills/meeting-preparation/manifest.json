@@ -1,0 +1,23 @@
+{
+  "name": "meeting-preparation",
+  "version": "1.0.0",
+  "description": "Meeting Preparation",
+  "author_github": "Alex8791-cyber",
+  "category": "productivity",
+  "tools_required": [
+    "search_memory",
+    "web_search",
+    "write_file"
+  ],
+  "trigger_keywords": [
+    "Meeting",
+    "Discussion",
+    "Appointment",
+    "prepare",
+    "Agenda",
+    "Attendees",
+    "Meeting Preparation"
+  ],
+  "priority": 5,
+  "content_hash": "f5317506fb504bb4b7699eda86333d677c7ed7f7948978708e06d62184a21e69"
+}

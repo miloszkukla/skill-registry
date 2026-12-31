@@ -1,0 +1,23 @@
+{
+  "name": "project-setup",
+  "version": "1.0.0",
+  "description": "Project Setup",
+  "author_github": "Alex8791-cyber",
+  "category": "development",
+  "tools_required": [
+    "write_file",
+    "list_directory",
+    "save_to_memory"
+  ],
+  "trigger_keywords": [
+    "Project",
+    "Setup",
+    "New project",
+    "Create",
+    "Project structure",
+    "Folder",
+    "Initialize"
+  ],
+  "priority": 5,
+  "content_hash": "cf9b352c9aa1b57dbd00a3e2a4a4a4dd7eb3f34a92f9b73195ddabc0c22b54cc"
+}
